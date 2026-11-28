@@ -353,6 +353,38 @@ table.dict td:first-child{color:var(--gray);width:26%}
   </figure>
 
   <div class="measure">
+    <h3>Finite horizons: compression and prediction</h3>
+    <p>The instantaneous transport ratio \(R\) only checks whether the sensor wastes heat at a single moment \(t\). That is enough for a memoryless Markovian environment, where the present \(y_t\) already says everything about the future, but it misses two things real sensors have to do over time: compress irrelevant history and anticipate what happens next.</p>
+    <p>To let both emerge naturally, do to Part V what Part III did to Part II: integrate the instantaneous bound \(|\dot\mu_t|^2_{W(\mathrm{FR})} \le \kappa T\sigma^{\rm ex}_{\rm prot}(t)\) over a finite horizon \([0,\tau]\) and apply Cauchy&ndash;Schwarz:</p>
+    <p>$$\kappa T \int_0^\tau \sigma^{\rm ex}_{\rm prot}(t)\,\mathrm dt \;\ge\; \int_0^\tau |\dot\mu_t|^2_{W(\mathrm{FR})}\,\mathrm dt \;\ge\; \frac{W_{\rm FR}^2(\mu_0,\mu_\tau)}{\tau}.$$</p>
+    <p>This defines a <em>finite-time transport ratio</em> with no extra definitions bolted on:</p>
+    <p>$$\boxed{\;R(\tau) \;:=\; \frac{\kappa T\,\Sigma^{\rm ex}_{\rm prot}(\tau)}{W_{\rm FR}^2(\mu_0,\mu_\tau)/\tau} \;\ge\; 1.\;}$$</p>
+    <p>As \(\tau\to 0\), \(R(\tau)\) collapses right back to the instantaneous \(R\). At finite \(\tau\), however, \(R(\tau)\)
+      <button class="pop" data-target="pp-rtau" aria-expanded="false">factors cleanly into three geometric penalties</button>, and compression and prediction emerge automatically from the geometry of the belief path \(\mu_{[0,\tau]}\).</p>
+    <div class="popbody" id="pp-rtau"><span class="ttl">three penalties in one ratio</span>
+      <p>Multiply and divide \(R(\tau)\) by the integrated squared speed \(\int_0^\tau |\dot\mu_t|^2_{W(\mathrm{FR})}\,\mathrm dt\) and the squared arc length \(\big(\int_0^\tau |\dot\mu_t|_{W(\mathrm{FR})}\,\mathrm dt\big)^2\):</p>
+      <p>$$R(\tau) \;=\; \underbrace{\frac{\kappa T\,\Sigma^{\rm ex}_{\rm prot}(\tau)}{\int_0^\tau |\dot\mu_t|^2_{W(\mathrm{FR})}\,\mathrm dt}}_{\text{hardware alignment}} \;\times\; \underbrace{\frac{\tau\int_0^\tau |\dot\mu_t|^2_{W(\mathrm{FR})}\,\mathrm dt}{\big(\int_0^\tau |\dot\mu_t|_{W(\mathrm{FR})}\,\mathrm dt\big)^2}}_{\text{speed uniformity (prediction)}} \;\times\; \underbrace{\left(\frac{\int_0^\tau |\dot\mu_t|_{W(\mathrm{FR})}\,\mathrm dt}{W_{\rm FR}(\mu_0,\mu_\tau)}\right)^2}_{\text{path straightness (compression)}}.$$</p>
+      <p>Each factor is \(\ge 1\): the first is the instantaneous hardware-to-belief efficiency averaged over \([0,\tau]\); the second is Cauchy&ndash;Schwarz on speed (saturated iff \(|\dot\mu_t|_{W(\mathrm{FR})}\) is constant); and the third is the squared ratio of arc length to geodesic distance (saturated iff \(\mu_t\) travels along a Fisher&ndash;Rao geodesic without zig-zagging). As \(\tau\to 0\), the last two factors tend to \(1\).</p>
+    </div>
+    <p><em>Compression is geodesic straightness.</em> Tracking fast, non-persistent fluctuations makes the trial cloud zig-zag in belief space: the arc length \(\int_0^\tau |\dot\mu_t|\,\mathrm dt\) blows up while the net displacement \(W_{\rm FR}(\mu_0,\mu_\tau)\) barely grows. Keeping \(R(\tau)\) near \(1\) forces the sensor to filter out irrelevant history. <em>Prediction is constant speed along the chord.</em> Cauchy&ndash;Schwarz penalizes lagging behind and scrambling to catch up (\(\int v^2\,\mathrm dt > (\int v\,\mathrm dt)^2/\tau\)). To glide smoothly toward \(\mu_\tau\) before \(y_\tau\) arrives, the sensor needs an internal drift that anticipates the environment. That also rehabilitates internal rotation: in an oscillatory or inertial world, a rotational internal mode lets the trial cloud coast smoothly along the belief geodesic instead of being dragged from behind.</p>
+    <p>Figure 6 puts all three strategies side by side on a noisy orbiting target. A reactive sensor faithfully chases every fast jitter and pays an enormous straightness penalty; a leaky filter compresses the jitter but lags and shrinks behind the orbit; a predictive rotational sensor uses internal swirl to filter the noise and coast in phase at nearly constant speed.</p>
+  </div>
+
+  <figure class="sim" id="fig6">
+    <div class="sim-frame"><div class="split"><div><canvas height="310" data-role="left"></canvas></div><div><canvas height="310" data-role="right"></canvas></div></div></div>
+    <div class="controls">
+      <button class="ui toggled" data-role="m-reactive">reactive</button>
+      <button class="ui" data-role="m-leaky">leaky filter</button>
+      <button class="ui" data-role="m-predictive">predictive (rotational)</button>
+      <span><label>horizon &tau;</label><input type="range" data-role="tau" min="0.5" max="2.2" step="0.05" value="1.4"><span class="readout" data-role="tlab">1.40</span></span>
+      <span><label>fast noise</label><input type="range" data-role="noise" min="0.0" max="1.0" step="0.05" value="0.55"><span class="readout" data-role="nlab">0.55</span></span>
+      <button class="ui toggled" data-role="play">pause</button>
+    </div>
+    <p class="fig-note" data-role="note">Left: a 2D orbiting target \(y_{\rm true}(t)\) (dark dot on dashed circle) observed through fast jitter \(y_{\rm obs}(t)\) (hollow dot). The blue curve is the sensor's belief path \(m(t)\) over the last horizon \(\tau\), with the green dashed chord showing net displacement \(W_{\rm FR}(\mu_0,\mu_\tau)\). Right: live sliding-window penalties for path straightness, speed uniformity, lag/drive overhead, and total \(R(\tau)\) against the floor \(1\). Switch from <em>reactive</em> to <em>leaky filter</em> to see straightness drop while lag rises, then to <em>predictive (rotational)</em> to collapse both.</p>
+    <figcaption><span class="figno">Figure 6.</span> Compression and prediction over a finite horizon \(\tau\). Filtering fast jitter straightens the belief path; internal rotation lets the sensor coast without lagging.</figcaption>
+  </figure>
+
+  <div class="measure">
     <h3>One last twist: rate coding</h3>
     <p>Everything in this section so far measured information held in the sensor's state at a single time: \(I(x_t;y_t)\), \(l_x\), and the trial cloud \(p_t\). What if the sensor lives on a ring \(S^1\) and encodes \(y_t\) in its <em>winding speed</em>, \(\mathrm d\theta = (c_0 + g\,y_t)\,\mathrm dt + \sqrt{2D}\,\mathrm dW\)? Conditioned on the environment path, \(\theta_t\) is uniform on the circle, so \(I(\theta_t;y_t) = 0\), \(l_x = 0\), and \(\sigma^{\rm ex}_{\rm prot} = 0\). State-based metrics see nothing at all. Yet the ring's history transmits information at a nonzero transfer entropy rate \(T_{y\to\theta} > 0\), paid for by the environment-modulated part of the circulation, \(4T_{y\to x} \le \sigma_x^{\rm hid} + 2l_x + \mathbb E\,\mathrm{tr}(D_x G^{\rm dec})\). Excess transport pays for stored beliefs; hidden circulation pays for transmitted information.</p>
 
@@ -365,6 +397,7 @@ table.dict td:first-child{color:var(--gray);width:26%}
       <tr><td>headline bound</td><td>\(\Sigma_{\rm ex} \ge W_2^2/(T\tau)\)</td><td>\(\mathrm{Var}(J_t)/\langle J_t\rangle^2 \ge 2/(\sigma t)\)</td><td>\(\mathbb E[\sigma^{\rm ex}_{\rm prot}] \ge l_x\)</td></tr>
       <tr><td>in a single-system NESS</td><td>zero</td><td>all of \(\sigma\)</td><td>&mdash;</td></tr>
       <tr><td>information role</td><td>writing/erasing state</td><td>clock precision (alone)</td><td>tracking &amp; rate coding</td></tr>
+      <tr><td>finite horizon \(\tau\)</td><td>geodesic transport</td><td>clock error \(\propto 1/\sqrt{\tau}\)</td><td>compression &amp; prediction (\(R(\tau)\))</td></tr>
     </table>
   </div>
 </section>
@@ -435,7 +468,7 @@ function fit(c){
   const dpr=Math.min(window.devicePixelRatio||1,2);
   const w=Math.round(c.clientWidth*dpr), h=Math.round(c.clientHeight*dpr);
   if(c.width!==w||c.height!==h){ c.width=w; c.height=h; }
-const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); return x;
+  const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); return x;
 }
 function lab(ctx,t,x,y,col,align){ ctx.font='11px Palatino, Georgia, serif'; ctx.fillStyle=col||GRAY;
   const W=ctx.canvas.clientWidth, tw=ctx.measureText(t).width, a=align||'left';
@@ -826,6 +859,171 @@ function Fig5(){
   };
 }
 
+// =================== FIGURE 6: finite horizons (compression & prediction) ===================
+function Fig6(){
+  const s=this, fig=document.getElementById('fig6');
+  s.fig=fig; s.active=false;
+  s.cL=fig.querySelector('canvas[data-role=left]'); s.cR=fig.querySelector('canvas[data-role=right]');
+  s.mode='reactive'; s.tau=1.4; s.noise=0.55; s.playing=true;
+  const w0=1.15;
+  const q=r=>fig.querySelector('[data-role='+r+']');
+  const modes={reactive:q('m-reactive'), leaky:q('m-leaky'), predictive:q('m-predictive')};
+  const tauS=q('tau'), tauL=q('tlab'), noiS=q('noise'), noiL=q('nlab');
+
+  function advanceOne(dt){
+    // Ornstein-Uhlenbeck fast non-persistent jitter: d eta = -9 eta dt + sigma_fast sqrt(18) dW
+    const sd=s.noise*Math.sqrt(18*dt);
+    s.eta[0] += -9*s.eta[0]*dt + sd*rnd();
+    s.eta[1] += -9*s.eta[1]*dt + sd*rnd();
+    s.t += dt;
+    const ytx=Math.cos(w0*s.t), yty=Math.sin(w0*s.t);
+    const yox=ytx+s.eta[0], yoy=yty+s.eta[1];
+    s.yt=[ytx,yty]; s.yo=[yox,yoy];
+
+    // Sensor belief mean dynamics
+    let vx=0, vy=0;
+    if(s.mode==='reactive'){
+      vx=7.0*(yox-s.m[0]); vy=7.0*(yoy-s.m[1]);
+    } else if(s.mode==='leaky'){
+      vx=1.2*(yox-s.m[0]); vy=1.2*(yoy-s.m[1]);
+    } else {
+      // predictive rotational model: omega_0 * R_90 m + 1.0*(y_obs - m)
+      vx=-w0*s.m[1] + 1.0*(yox-s.m[0]);
+      vy= w0*s.m[0] + 1.0*(yoy-s.m[1]);
+    }
+    s.m[0]+=vx*dt; s.m[1]+=vy*dt;
+    const err2=(s.m[0]-ytx)*(s.m[0]-ytx)+(s.m[1]-yty)*(s.m[1]-yty);
+    s.hist.push({t:s.t, mx:s.m[0], my:s.m[1], err2:err2});
+    // keep slightly more than max horizon (2.2s)
+    while(s.hist.length>2 && s.t - s.hist[0].t > 2.5) s.hist.shift();
+  }
+
+  s.reset=function(){
+    s.t=0; s.eta=[0,0]; s.yt=[1,0]; s.yo=[1,0]; s.m=[1,0];
+    s.hist=[{t:0, mx:1, my:0, err2:0}];
+    // warm up so the sliding window is immediately populated
+    for(let i=0;i<180;i++) advanceOne(0.01);
+  };
+
+  function setMode(m){
+    s.mode=m;
+    for(const k in modes) modes[k].classList.toggle('toggled', k===m);
+    s.reset();
+  }
+  modes.reactive.addEventListener('click',()=>setMode('reactive'));
+  modes.leaky.addEventListener('click',()=>setMode('leaky'));
+  modes.predictive.addEventListener('click',()=>setMode('predictive'));
+  tauS.addEventListener('input',()=>{ s.tau=parseFloat(tauS.value); tauL.textContent=s.tau.toFixed(2); });
+  noiS.addEventListener('input',()=>{ s.noise=parseFloat(noiS.value); noiL.textContent=s.noise.toFixed(2); });
+  q('play').addEventListener('click',function(){ s.playing=!s.playing; this.textContent=s.playing?'pause':'play'; this.classList.toggle('toggled',s.playing); });
+
+  s.reset();
+
+  s.step=function(){
+    if(!s.playing) return;
+    for(let k=0;k<2;k++) advanceOne(0.01);
+  };
+
+  s.metrics=function(){
+    const n=s.hist.length;
+    if(n<3) return {i0:0, straight:1, speed:1, lag:1, R:1};
+    const tCut=s.t - s.tau;
+    let i0=0;
+    while(i0<n-2 && s.hist[i0].t < tCut) i0++;
+    const p0=s.hist[i0], p1=s.hist[n-1];
+    const Tspan=Math.max(0.05, p1.t - p0.t);
+    let L=0, intV2=0, intErr2=0;
+    for(let i=i0;i<n-1;i++){
+      const a=s.hist[i], b=s.hist[i+1];
+      const dtStep=Math.max(1e-5, b.t - a.t);
+      const ds=Math.hypot(b.mx - a.mx, b.my - a.my);
+      L += ds;
+      intV2 += (ds*ds)/dtStep;
+      intErr2 += 0.5*(a.err2 + b.err2)*dtStep;
+    }
+    const D=Math.max(0.05, Math.hypot(p1.mx - p0.mx, p1.my - p0.my));
+    const straight=Math.max(1, (L/D)*(L/D));
+    const speed=Math.max(1, (Tspan*intV2)/Math.max(1e-4, L*L));
+    const lag=1 + intErr2/Math.max(0.05, (D*D)/Tspan);
+    const R=straight*speed*lag;
+    return {i0, straight, speed, lag, R};
+  };
+
+  s.draw=function(){
+    const M=s.metrics();
+    const modeLabel=s.mode==='reactive'?'reactive':(s.mode==='leaky'?'leaky filter':'predictive (rotational)');
+    // left: 2D belief plane
+    { const ctx=fit(s.cL), w=s.cL.clientWidth, h=s.cL.clientHeight;
+      ctx.clearRect(0,0,w,h);
+      const cx=w/2, cy=h/2-4, sc=Math.min(w,h)*0.27;
+      const X=v=>cx+v*sc, Y=v=>cy-v*sc;
+      // faint true orbit circle
+      ctx.setLineDash([4,4]); ctx.strokeStyle='rgba(17,17,17,0.18)'; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.arc(cx,cy,sc,0,7); ctx.stroke(); ctx.setLineDash([]);
+      // faint tether from y_true to y_obs
+      ctx.strokeStyle='rgba(153,153,153,0.45)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(X(s.yt[0]),Y(s.yt[1])); ctx.lineTo(X(s.yo[0]),Y(s.yo[1])); ctx.stroke();
+      // hollow gray dot for noisy observation y_obs
+      ctx.beginPath(); ctx.arc(X(s.yo[0]),Y(s.yo[1]),3.8,0,7);
+      ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=GRAY; ctx.lineWidth=1.3; ctx.stroke();
+      // belief trail over [t - tau, t]
+      ctx.beginPath();
+      for(let i=M.i0;i<s.hist.length;i++){
+        const p=s.hist[i];
+        i===M.i0?ctx.moveTo(X(p.mx),Y(p.my)):ctx.lineTo(X(p.mx),Y(p.my));
+      }
+      ctx.strokeStyle=BLUE; ctx.lineWidth=1.7; ctx.stroke();
+      // green dashed geodesic chord from m(t-tau) to m(t)
+      const p0=s.hist[M.i0], p1=s.hist[s.hist.length-1];
+      ctx.setLineDash([5,4]); ctx.strokeStyle=GREEN; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(X(p0.mx),Y(p0.my)); ctx.lineTo(X(p1.mx),Y(p1.my)); ctx.stroke();
+      ctx.setLineDash([]);
+      // start of horizon marker
+      ctx.beginPath(); ctx.arc(X(p0.mx),Y(p0.my),2.8,0,7); ctx.fillStyle=GREEN; ctx.fill();
+      // solid dark dot for y_true(t)
+      ctx.beginPath(); ctx.arc(X(s.yt[0]),Y(s.yt[1]),4.5,0,7); ctx.fillStyle=INK; ctx.fill();
+      // solid blue dot for m(t)
+      ctx.beginPath(); ctx.arc(X(s.m[0]),Y(s.m[1]),4.5,0,7); ctx.fillStyle=BLUE; ctx.fill();
+
+      const err=Math.hypot(s.m[0]-s.yt[0], s.m[1]-s.yt[1]);
+      lab(ctx,'belief path m(t) over horizon τ = '+s.tau.toFixed(2),8,14);
+      lab(ctx,'mode: '+modeLabel+'    lag error ‖m − y_true‖ = '+err.toFixed(2),8,h-8,INK);
+    }
+    // right: live bar chart of geometric penalties
+    { const ctx=fit(s.cR), w=s.cR.clientWidth, h=s.cR.clientHeight;
+      ctx.clearRect(0,0,w,h);
+      const x0=28, x1=w-14, y0=30, y1=h-46;
+      const vals=[M.straight, M.speed, M.lag, M.R];
+      const names=['straightness','speed','lag / drive','R(τ)'];
+      const cols=[BLUE, GREEN, GRAY, INK];
+      const peak=Math.max(4.5, Math.min(28, Math.max(vals[0],vals[1],vals[2],vals[3])*1.15));
+      const Y=v=>y1 - Math.min(v, peak)/peak*(y1-y0);
+
+      // frame baseline
+      ctx.strokeStyle=LINE; ctx.strokeRect(x0,y0,x1-x0,y1-y0);
+      // floor = 1 dashed reference line
+      const y1f=Y(1);
+      ctx.setLineDash([4,4]); ctx.strokeStyle=GRAY; ctx.lineWidth=1.1;
+      ctx.beginPath(); ctx.moveTo(x0,y1f); ctx.lineTo(x1,y1f); ctx.stroke();
+      ctx.setLineDash([]);
+      lab(ctx,'floor = 1',x1-4,y1f-4,GRAY,'right');
+
+      // 4 bars
+      const slot=(x1-x0)/4, barW=Math.min(44, slot*0.54);
+      for(let i=0;i<4;i++){
+        const cx=x0 + slot*(i+0.5), top=Y(vals[i]);
+        ctx.fillStyle=cols[i];
+        ctx.fillRect(cx-barW/2, top, barW, y1-top);
+        const vTxt=vals[i]>=100?vals[i].toFixed(0):(vals[i]>=10?vals[i].toFixed(1):vals[i].toFixed(2));
+        lab(ctx,vTxt,cx,Math.max(y0+11, top-4),cols[i],'center');
+        lab(ctx,names[i],cx,y1+14,cols[i],'center');
+      }
+      lab(ctx,'sliding-window geometric penalties on [t − τ, t]',x0,14);
+      lab(ctx,'straight = '+M.straight.toFixed(2)+'   speed = '+M.speed.toFixed(2)+'   R(τ) = '+M.R.toFixed(2),x0,h-8,s.mode==='predictive'?BLUE:INK);
+    }
+  };
+}
+
 // ---- popups ----
 document.addEventListener('click',function(ev){
   const btn=ev.target.closest('.pop'); if(!btn) return;
@@ -834,7 +1032,7 @@ document.addEventListener('click',function(ev){
   if(open && !el.dataset.typeset && window.MathJax && MathJax.typesetPromise){ el.dataset.typeset='1'; MathJax.typesetPromise([el]).catch(()=>{}); }
 });
 document.querySelectorAll('.sim-frame canvas').forEach(c=>{ c.style.height=c.getAttribute('height')+'px'; });
-const sims=[new Fig1(), new Fig2(), new Fig3(), new Fig4(), new Fig5()];
+const sims=[new Fig1(), new Fig2(), new Fig3(), new Fig4(), new Fig5(), new Fig6()];
 const io=new IntersectionObserver(es=>{ for(const e of es){ const s=sims.find(x=>x.fig===e.target); if(s){ s.active=e.isIntersecting; if(e.isIntersecting) s.dirty=true; } } },{threshold:0.02});
 for(const s of sims) io.observe(s.fig);
 window.addEventListener('resize',()=>{ for(const s of sims) s.dirty=true; });
