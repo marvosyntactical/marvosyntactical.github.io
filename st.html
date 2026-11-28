@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Geometry of Dissipation</title>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+:root{
+  --ink:#111;--gray:#666;--line:#ddd;--blue:#2b5fad;--green:#1f8a63;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:var(--serif);
+  font-size:19px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.measure{max-width:42rem;margin:0 auto;padding:0 1.25rem}
+p{margin:0 0 1.05em}
+a{color:var(--blue)}
+::selection{background:#dbe7f6}
+
+header{padding:4.5rem 1rem 1.2rem;text-align:center}
+.eyebrow{letter-spacing:.4em;font-size:.85rem;color:var(--gray);text-transform:uppercase;margin-bottom:.5rem}
+h1.title{font-weight:400;font-style:italic;margin:0;font-size:clamp(2.1rem,6vw,3.6rem);line-height:1.1}
+.hero-eq{margin:2rem 0 .4rem;font-size:clamp(1rem,2.5vw,1.4rem)}
+
+h2{font-weight:400;font-size:1.5rem;margin:3.4rem 0 .3rem;font-style:italic}
+h2 .no{font-style:normal;color:var(--gray);font-size:.8rem;letter-spacing:.22em;
+  text-transform:uppercase;display:block;margin-bottom:.45rem;font-family:var(--serif)}
+h3{font-weight:400;font-style:italic;font-size:1.13rem;margin:2.2rem 0 .6rem;color:#333}
+hr{border:0;border-top:1px solid var(--line);max-width:42rem;margin:3rem auto}
+mjx-container[jax="SVG"][display="true"]{margin:1.25em 0!important;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+/* ---- gwern-style expandable notes ---- */
+.pop{
+  font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;
+  border-bottom:1px solid #9db8dd;text-decoration:none;line-height:inherit;
+}
+.pop:hover{border-bottom-color:var(--blue);background:#f0f5fb}
+.pop::after{content:"\2009\25B8";font-size:.68em;color:var(--blue);vertical-align:.12em}
+.pop[aria-expanded=true]::after{content:"\2009\25BE"}
+.pop[aria-expanded=true]{background:#f0f5fb;border-bottom-color:var(--blue)}
+.popbody{
+  display:none;margin:1.1em 0 1.4em;padding:.85em 1.1em .3em;
+  border-left:2px solid var(--blue);background:#f7f9fc;
+  font-size:.93rem;line-height:1.58;
+}
+.popbody.open{display:block}
+.popbody .ttl{font-style:italic;color:var(--blue);font-size:.8rem;letter-spacing:.1em;
+  text-transform:uppercase;display:block;margin-bottom:.5em}
+.popbody p{margin:0 0 .8em}
+.popbody mjx-container[jax="SVG"][display="true"]{margin:.85em 0!important}
+
+/* ---- figures ---- */
+figure.sim{max-width:54rem;margin:2.2rem auto;padding:0 1.25rem}
+.sim-frame{border:1px solid var(--line);border-radius:3px;background:#fff;padding:10px}
+.sim-frame canvas{display:block;width:100%;touch-action:none}
+.sim-frame .split{display:flex;gap:10px}
+.sim-frame .split>div{flex:1;min-width:0}
+@media (max-width:760px){.sim-frame .split{flex-direction:column}}
+figcaption{font-size:.85rem;color:var(--gray);margin-top:.6rem;line-height:1.5}
+figcaption .figno{font-style:italic}
+.controls{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;align-items:center;margin-top:.8rem;font-size:.9rem}
+.controls label{color:var(--gray);font-size:.82rem;letter-spacing:.05em;margin-right:.4em}
+button.ui{font-family:var(--serif);font-size:.88rem;background:#fff;border:1px solid var(--ink);
+  color:var(--ink);padding:.3rem .9rem;cursor:pointer;border-radius:2px}
+button.ui:hover{background:var(--ink);color:#fff}
+button.ui.toggled{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input[type=range]{accent-color:var(--blue);width:150px;vertical-align:middle}
+.readout{font-style:italic;color:var(--gray);min-width:3.2em;display:inline-block}
+.fig-note{font-style:italic;color:#444;font-size:.92rem;margin-top:.7rem;
+  border-left:2px solid var(--green);padding-left:.8rem;min-height:2.4em;transition:opacity .25s}
+.fig-note.dim{opacity:0}
+.legend{display:inline-flex;gap:1em;flex-wrap:wrap}
+.legend span{white-space:nowrap}
+.sw{display:inline-block;width:1.4em;height:0;border-top:2px solid;vertical-align:middle;margin-right:.3em}
+footer{height:4rem}
+
+/* ---- comparison table ---- */
+table.dict{width:100%;border-collapse:collapse;font-size:.86rem;margin:1.6rem 0 1.9rem;line-height:1.45}
+table.dict th{font-weight:400;font-style:italic;text-align:left;color:var(--gray);
+  border-bottom:1px solid var(--ink);padding:.35rem .55rem}
+table.dict td{border-bottom:1px solid var(--line);padding:.42rem .55rem;vertical-align:top}
+table.dict td:first-child{color:var(--gray);width:26%}
+
+/* ---- reading list ---- */
+.refs{font-size:.88rem;line-height:1.55}
+.refs li{margin-bottom:.45em}
+
+/* ---- back link, post meta, part indicator ---- */
+.backlink{
+  position:fixed;top:1rem;left:1.1rem;z-index:30;
+  font-family:var(--serif);font-size:1.6rem;line-height:1;
+  color:#777;text-decoration:none;padding:.1em .4em .25em;
+}
+.backlink:hover{color:var(--ink)}
+
+.postmeta{
+  margin-top:1.9rem;text-align:center;
+  font-size:.78rem;letter-spacing:.055em;color:var(--gray);
+}
+.postmeta span{white-space:nowrap}
+.postmeta .dot{margin:0 .6em;opacity:.45}
+
+#partnav{
+  position:fixed;left:1.45rem;top:50%;transform:translateY(-50%);z-index:25;
+  display:flex;flex-direction:column;gap:.5rem;
+}
+#partnav a{
+  font-family:var(--serif);font-size:.8rem;letter-spacing:.09em;
+  color:#777;text-decoration:none;line-height:1;
+  min-width:1.7em;text-align:center;padding:.2em 0;
+  transition:color .18s ease;
+}
+#partnav a:hover{color:var(--gray)}
+#partnav a.on{color:var(--ink)}
+@media (max-width:900px){#partnav{display:none}}
+@media (prefers-reduced-motion:reduce){#partnav a{transition:none}}
+</style>
+</head>
+<body>
+
+<a class="backlink" href="index.html" aria-label="Back to index" title="Back">&lsaquo;</a>
+
+<nav id="partnav" aria-label="Sections of this essay">
+  <a href="#s-intro" data-sec="s-intro" title="Introduction">&ndash;</a>
+  <a href="#s-1"     data-sec="s-1"     title="Part I: The arrow of time">I</a>
+  <a href="#s-2"     data-sec="s-2"     title="Part II: Moving the crowd vs. stirring it">II</a>
+  <a href="#s-3"     data-sec="s-3"     title="Part III: Speed limits">III</a>
+  <a href="#s-4"     data-sec="s-4"     title="Part IV: Precision costs heat">IV</a>
+  <a href="#s-5"     data-sec="s-5"     title="Part V: What rotation is for">V</a>
+  <a href="#s-coda"  data-sec="s-coda"  title="Coda">C</a>
+</nav>
+
+<header>
+  <h1 class="title">The Geometry of Dissipation</h1>
+  <div class="hero-eq">$$\sigma \;=\; \frac{1}{T}\,\mathbb E\!\left[\nabla\phi^{\mathsf T} M \nabla\phi\right] \;+\; \frac{1}{T}\,\mathbb E\!\left[w^{\mathsf T} M^{-1} w\right]$$</div>
+
+  <div class="postmeta">
+    <span class="author">Marv</span><span class="dot">&middot;</span><span class="published">published 28.11.26</span><span class="dot">&middot;</span><span class="edited">last edited 28.11.26</span>
+  </div>
+</header>
+
+<section id="s-intro">
+  <div class="measure">
+    <p>In <a href="fpe.html">the Fokker&ndash;Planck essay</a>, we built a whole cathedral on one quiet assumption: that the force pushing a particle around is the negative gradient of a potential, \(F = -\nabla V\). Under that assumption, the crowd of particles rolls downhill on the Helmholtz free energy, settles into the Boltzmann distribution \(e^{-V/T}/Z\), and stops. Every net current vanishes. In physics, that quiet state is called <em>detailed balance</em>.</p>
+    <p>Most things worth watching do not obey it. Stir a fluid, drive a molecular motor with ATP, or wire a neuron to a changing world, and the force is no longer a gradient. The probability density can still settle into a completely static shape, \(\partial_t p = 0\), while underneath it particles circulate forever, burning heat into the bath. That is a <em>nonequilibrium steady state</em>, and the accounting of its burn is <em>stochastic thermodynamics</em>.</p>
+    <p>What makes the subject belong in this series is that its two main laws turn out to be the two geometries we met in <a href="ot.html">optimal transport</a> and <a href="ig.html">information geometry</a>. Moving a distribution from here to there in finite time has a hard thermodynamic floor set by the Wasserstein distance. Running a reliable clock or motor in a steady state has a hard floor set by the Cram&eacute;r&ndash;Rao bound on path space. And when you split the world into a system and an environment, the rotational currents that looked like pure waste turn out to be the hardware of sensing.</p>
+    <p>As before, underlined terms open into derivations and definitions, and the figures are live.</p>
+  </div>
+</section>
+
+<hr>
+
+<section id="s-1">
+  <div class="measure">
+    <h2><span class="no">Part I</span>The arrow of time</h2>
+    <p>Take an overdamped Langevin particle in \(\mathbb R^d\) with constant symmetric positive-definite mobility \(M\), temperature \(T\) (units \(k_B = 1\)), and diffusion matrix \(D = MT\):</p>
+    <p>$$\mathrm dz_t \;=\; M F(z_t)\,\mathrm dt \;+\; \sqrt{2D}\,\mathrm dW_t.$$</p>
+    <p>Write the Fokker&ndash;Planck equation as a continuity equation, \(\partial_t p = -\nabla\cdot(p\,\nu)\), where</p>
+    <p>$$\nu(z,t) \;=\; M\big(F(z) - T\nabla\ln p(z,t)\big)$$</p>
+    <p>is the <em>current velocity</em> (the mean local velocity of the crowd) and \(J = p\,\nu\) is the probability current. When \(F = -\nabla V\) and \(p \propto e^{-V/T}\), the drift and diffusive pieces cancel pointwise and \(\nu = 0\). Otherwise \(\nu \neq 0\), and the system dissipates.</p>
+    <p>How much? In stochastic energetics, the mean rate at which heat flows into the bath is \(\dot Q = \mathbb E[F\cdot\nu]\) (when \(F=-\nabla V\), this is minus the rate of change of mean energy). Meanwhile, the Shannon entropy \(S(p) = -\int p\ln p\) changes at rate \(\dot S = -\int J\cdot\nabla\ln p\). Add the system's entropy change to the bath's entropy change \(\dot Q/T\), and
+      <button class="pop" data-target="pp-ep" aria-expanded="false">one line of algebra</button> gives the total entropy production rate:</p>
+    <div class="popbody" id="pp-ep"><span class="ttl">from heat and Shannon entropy to a quadratic form</span>
+      <p>Since \(\nu = M(F - T\nabla\ln p)\), we have \(F - T\nabla\ln p = M^{-1}\nu\). Therefore</p>
+      <p>$$\sigma \;=\; \dot S + \frac{\dot Q}{T} \;=\; \int p\,\nu\cdot\Big(\frac{F}{T} - \nabla\ln p\Big)\,\mathrm dz \;=\; \frac{1}{T}\,\mathbb E_p\!\left[\nu^{\mathsf T} M^{-1}\nu\right].$$</p>
+      <p>The derivation of \(\dot S = -\int J\cdot\nabla\ln p\) is one integration by parts: \(\dot S = -\int (\partial_t p)\ln p = \int (\nabla\cdot J)\ln p = -\int J\cdot\nabla\ln p\). And the heat formula \(\dot Q = \mathbb E[F\cdot\nu]\) comes from defining pathwise heat as the Stratonovich integral \(\mathrm đq = F(z_t)\circ\mathrm dz_t\) (Sekimoto's convention, which preserves the ordinary chain rule so that \(\mathrm dV = -\mathrm đq\) for a conservative force).</p>
+    </div>
+    <p>$$\boxed{\;\sigma \;=\; \dot S + \frac{\dot Q}{T} \;=\; \frac{1}{T}\,\mathbb E_p\!\left[\nu^{\mathsf T} M^{-1}\nu\right] \;\ge\; 0.\;}$$</p>
+    <p>Because \(M\) is positive definite, \(\sigma \ge 0\) is automatic: that is the Second Law. Equality holds if and only if \(\nu = 0\) everywhere, which at stationarity means \(F = T\nabla\ln p\), i.e. \(F\) is a gradient. Break the gradient condition and \(\sigma\) stays strictly positive forever, even when \(\partial_t p = 0\).</p>
+
+    <h3>Irreversibility is distinguishability</h3>
+    <p>There is a second way to read \(\sigma\) that has nothing to do with heat baths and everything to do with statistics. Record a trajectory \(z_{[0,\tau]}\) of length \(\tau\) from a stationary diffusion, and compare its probability \(\mathbb P\) with the probability of the time-reversed movie \(\Theta\mathbb P\), where you play the same path backward from \(\tau\) to \(0\). A path-integral calculation (the Girsanov formula) shows that the log-likelihood ratio between forward and backward movies is the pathwise entropy production, and its average is</p>
+    <p>$$\sigma\,\tau \;=\; \mathrm{KL}\big(\mathbb P_{[0,\tau]}\,\big\|\,\Theta\mathbb P_{[0,\tau]}\big).$$</p>
+    <p>This is worth pausing on for a moment. Entropy production is not merely a thermodynamic bookkeeping number; it is the exact statistical distinguishability, in nats per unit time, between a system's trajectory and the same trajectory played in reverse. Detailed balance (\(\sigma = 0\)) means the forward and backward movies have the same law. A nonequilibrium steady state (\(\sigma > 0\)) means you can tell which way time is running just by watching the particle swirl, and the rate at which evidence accumulates is literally \(\sigma\).</p>
+    <p>Figure 1 puts a particle in a 2D harmonic trap with a rotational stir \(\omega\). At \(\omega = 0\), the movie is symmetric in time and the log-likelihood ratio wanders around zero. Turn \(\omega\) up, and the swirling trajectory immediately gives away the arrow of time.</p>
+  </div>
+
+  <figure class="sim" id="fig1">
+    <div class="sim-frame"><div class="split"><div><canvas height="300" data-role="left"></canvas></div><div><canvas height="300" data-role="right"></canvas></div></div></div>
+    <div class="controls">
+      <span><label>rotational drive &omega;</label><input type="range" data-role="omega" min="0" max="3" step="0.05" value="1.2"><span class="readout" data-role="olab">1.20</span></span>
+      <button class="ui" data-role="reset">reset path</button>
+      <button class="ui toggled" data-role="play">pause</button>
+    </div>
+    <p class="fig-note" data-role="note">Left: a particle in a 2D trap \(F = (-x - \omega y,\, \omega x - y)\) at \(T=1\), with faint arrows showing the steady current \(\nu = \omega(-y,x)\). Right: the cumulative path log-likelihood ratio \(\log(\mathbb P/\Theta\mathbb P)\) (blue) against its theoretical mean \(\sigma t = 2\omega^2 t\) (dashed). Set \(\omega = 0\): detailed balance holds, the swirl vanishes, and the evidence for the arrow of time stays flat.</p>
+    <figcaption><span class="figno">Figure 1.</span> The arrow of time in a single trajectory. Entropy production is the rate at which a forward movie separates from its reverse.</figcaption>
+  </figure>
+</section>
+
+<hr>
+
+<section id="s-2">
+  <div class="measure">
+    <h2><span class="no">Part II</span>Moving the crowd vs. stirring it</h2>
+    <p>The formula \(\sigma = \frac{1}{T}\mathbb E_p[\nu^{\mathsf T} M^{-1}\nu]\) is a squared norm in the Hilbert space \(L^2(p;\mathbb R^d)\) equipped with the inner product \(\langle u,v\rangle_p = \mathbb E_p[u^{\mathsf T} M^{-1}v]\). That inner product is not a mathematical convenience; it is the exact Otto metric on probability densities from <a href="ot.html">the transport essay</a>, weighted by the inverse mobility.</p>
+    <p>Inside this Hilbert space, every current velocity \(\nu\) splits orthogonally into two pieces. The first is a mobility-weighted gradient field \(M\nabla\phi\). The second is a field \(w\) whose probability flux has zero divergence, \(\nabla\cdot(p\,w) = 0\). That is the
+      <button class="pop" data-target="pp-hh" aria-expanded="false">weighted Helmholtz&ndash;Hodge decomposition</button>:</p>
+    <div class="popbody" id="pp-hh"><span class="ttl">the weighted Helmholtz&ndash;Hodge split</span>
+      <p>Check orthogonality in \(\langle u,v\rangle_p = \mathbb E_p[u^{\mathsf T} M^{-1}v]\): for any smooth potential \(\phi\) and any \(w\) satisfying \(\nabla\cdot(pw) = 0\),</p>
+      <p>$$\langle M\nabla\phi,\, w\rangle_p \;=\; \int p\,(\nabla\phi)^{\mathsf T} M M^{-1} w\,\mathrm dz \;=\; -\int \phi\,\nabla\cdot(p\,w)\,\mathrm dz \;=\; 0.$$</p>
+      <p>To find \(\phi\) for a given \(\nu\), take the divergence of \(p\,\nu = pM\nabla\phi + p\,w\). The \(w\) term drops out, leaving the weighted Poisson equation</p>
+      <p>$$-\nabla\cdot(pM\nabla\phi) \;=\; -\nabla\cdot(p\,\nu) \;=\; \partial_t p,$$</p>
+      <p>which has a unique solution (up to an additive constant) whenever \(p\) satisfies a Poincar&eacute; inequality. This geometric split is due to Maes and Neto&ccaron;n&yacute; (2007) and was put into its Wasserstein form by Nakazato and Ito (2021). An older split due to Hatano and Sasa separates \(\nu\) relative to the instantaneous NESS velocity \(\nu_{\rm ss}\); the two agree in a NESS and differ during transients.</p>
+    </div>
+    <p>$$\nu \;=\; M\nabla\phi \;+\; w, \qquad \nabla\cdot(p\,w) \;=\; 0.$$</p>
+    <p>Because the two pieces are orthogonal in \(\langle\cdot,\cdot\rangle_p\), the Pythagorean theorem splits the total entropy production into two nonnegative terms:</p>
+    <p>$$\sigma \;=\; \underbrace{\frac{1}{T}\,\mathbb E_p\!\left[\nabla\phi^{\mathsf T} M\nabla\phi\right]}_{\textstyle \sigma^{\rm ex}} \;+\; \underbrace{\frac{1}{T}\,\mathbb E_p\!\left[w^{\mathsf T} M^{-1}w\right]}_{\textstyle \sigma^{\rm rot}}.$$</p>
+    <p>The first term, \(\sigma^{\rm ex}\), is the <em>excess</em> entropy production: the cost of changing the shape of the density \(p_t\), since \(-\nabla\cdot(pM\nabla\phi) = \partial_t p\). The second term, \(\sigma^{\rm rot}\), is the <em>housekeeping</em> (or rotational) entropy production: the cost of circulating probability in place.</p>
+    <p>Notice what \(w\) does to the density \(p_t\): nothing. For any state observable \(f(z)\),</p>
+    <p>$$\frac{\mathrm d}{\mathrm dt}\,\mathbb E_p[f] \;=\; \mathbb E_p[\nu\cdot\nabla f] \;=\; \mathbb E_p[M\nabla\phi\cdot\nabla f] \;+\; \underbrace{\mathbb E_p[w\cdot\nabla f]}_{0}.$$</p>
+    <p>In Otto's picture, the rotational field \(w\) is completely invisible on the space of densities. In a nonequilibrium steady state, \(\partial_t p = 0\) forces \(\nabla\phi = 0\), so \(\sigma^{\rm ex} = 0\) and \(\sigma = \sigma^{\rm rot}\). Every bit of heat burned in a steady state is spent stirring a crowd whose outline never moves. Figure 2 shows the split live on a 2D Gaussian cloud relaxing in a rotating trap.</p>
+  </div>
+
+  <figure class="sim" id="fig2">
+    <div class="sim-frame"><canvas height="360"></canvas></div>
+    <div class="controls">
+      <span><label>drive &omega;</label><input type="range" data-role="omega" min="0" max="2.5" step="0.05" value="1.0"><span class="readout" data-role="olab">1.00</span></span>
+      <button class="ui toggled" data-role="showEx">excess M&nabla;&phi;</button>
+      <button class="ui toggled" data-role="showRot">rotational w</button>
+      <button class="ui" data-role="release">release cloud</button>
+    </div>
+    <p class="fig-note" data-role="note">Drag the cloud anywhere in the plane, or click <em>release cloud</em> to watch it spiral back to the origin. The blue arrows are the excess (gradient) velocity \(M\nabla\phi = \dot m\), uniform across the cloud; the green arrows are the \(p\)-divergence-free swirl \(w\) around the cloud's centre. At the origin, \(\sigma^{\rm ex}\) drops to zero while \(\sigma^{\rm rot} = 2\omega^2\) burns on.</p>
+    <figcaption><span class="figno">Figure 2.</span> Pythagoras in Otto's metric. The total dissipation splits orthogonally into moving the cloud (\(\sigma^{\rm ex}\)) and stirring it (\(\sigma^{\rm rot}\)).</figcaption>
+  </figure>
+</section>
+
+<hr>
+
+<section id="s-3">
+  <div class="measure">
+    <h2><span class="no">Part III</span>Speed limits</h2>
+    <p>Look back at the excess term \(\sigma^{\rm ex} = \frac{1}{T}\mathbb E_p[\nabla\phi^{\mathsf T} M\nabla\phi]\), where \(\phi\) solves the continuity equation \(\partial_t p + \nabla\cdot(pM\nabla\phi) = 0\). If you read <a href="ot.html">the transport essay</a>, you have seen this exact integral before: it is the Benamou&ndash;Brenier kinetic energy. In the mobility-weighted Wasserstein metric \(W_2\), the instantaneous speed of the density curve \(p_t\) is \(\dot L_W = \sqrt{\mathbb E_p[\nabla\phi^{\mathsf T} M\nabla\phi]} = \sqrt{T\sigma^{\rm ex}}\).</p>
+    <p>Integrate over a time interval \([0,\tau]\) and apply
+      <button class="pop" data-target="pp-tsl" aria-expanded="false">Cauchy&ndash;Schwarz</button>. Because the arc length \(\int_0^\tau \dot L_W\,\mathrm dt\) is at least the geodesic distance \(W_2(p_0, p_\tau)\), we get the <em>thermodynamic speed limit</em> of Nakazato and Ito:</p>
+    <div class="popbody" id="pp-tsl"><span class="ttl">the speed limit in two lines</span>
+      <p>By Cauchy&ndash;Schwarz on \([0,\tau]\),</p>
+      <p>$$W_2(p_0, p_\tau)^2 \;\le\; \Big(\int_0^\tau \dot L_W\,\mathrm dt\Big)^2 \;\le\; \tau \int_0^\tau \dot L_W^2\,\mathrm dt \;=\; T\,\tau \int_0^\tau \sigma^{\rm ex}(t)\,\mathrm dt \;=\; T\,\tau\,\Sigma_{\rm ex}.$$</p>
+      <p>Equality requires two things: the curve \(p_t\) must travel along a Wasserstein geodesic from \(p_0\) to \(p_\tau\), and it must do so at constant Wasserstein speed \(\dot L_W\). If you also want total entropy production \(\Sigma = \Sigma_{\rm ex} + \Sigma_{\rm rot}\) to hit the floor, you need \(\sigma^{\rm rot} = 0\) as well: no stirring along the way.</p>
+    </div>
+    <p>$$\boxed{\;\Sigma_{\rm ex} \;=\; \int_0^\tau \sigma^{\rm ex}(t)\,\mathrm dt \;\ge\; \frac{W_2^2(p_0, p_\tau)}{T\,\tau}.\;}$$</p>
+    <p>This is worth pausing on for a moment. The classical Second Law says only that \(\Sigma \ge 0\), which is saturated in the infinitely slow, quasistatic limit \(\tau\to\infty\). The speed limit refines it for finite time: hurrying a distribution from \(p_0\) to \(p_\tau\) in time \(\tau\) has a hard thermodynamic floor proportional to \(W_2^2/\tau\), and the only way to hit that floor is to move the crowd along a Wasserstein geodesic at constant speed.</p>
+
+    <h3>The other speed limit</h3>
+    <p>In <a href="ig.html">the information geometry essay</a>, we met a second way to measure the speed of an evolving density: the Fisher&ndash;Rao speed, whose square is the <em>temporal Fisher information</em> \(I(t) = \int (\partial_t p)^2 / p\,\mathrm dz\). Ito and Dechant showed that \(I(t)\) bounds how fast the mean of any observable \(f\) can change:</p>
+    <p>$$\Big|\frac{\mathrm d}{\mathrm dt}\mathbb E_p[f]\Big| \;\le\; \mathrm{sd}_p(f)\,\sqrt{I(t)}.$$</p>
+    <p>Now set that next to the Wasserstein bound on the exact same rate of change, obtained by applying Cauchy&ndash;Schwarz to \(\frac{\mathrm d}{\mathrm dt}\mathbb E_p[f] = \mathbb E_p[M\nabla\phi\cdot\nabla f]\):</p>
+    <p>$$\Big|\frac{\mathrm d}{\mathrm dt}\mathbb E_p[f]\Big| \;\le\; \sqrt{T\sigma^{\rm ex}}\,\sqrt{\mathbb E_p[\nabla f^{\mathsf T} M\nabla f]}.$$</p>
+    <p>The two bounds are duals of each other: Fisher&ndash;Rao pairs the observable's standard deviation with the reweighting speed \(\sqrt{I(t)}\); Wasserstein pairs the observable's spatial slope with the transport speed \(\sqrt{T\sigma^{\rm ex}}\). If \(p_t\) satisfies a Poincar&eacute; inequality \(\mathrm{Var}_p(f) \le C_P\,\mathbb E_p[\nabla f^{\mathsf T} M\nabla f]\), the two speeds are directly ordered: \(T\sigma^{\rm ex} \le C_P\,I(t)\). And taking \(f = -\partial_t\ln p\) (frozen at time \(t\)) in the Wasserstein bound couples them in the opposite direction, with \(\sigma^{\rm rot}\) dropping out completely.</p>
+    <p>Figure 3 tests the Wasserstein speed limit on the simplest finite-time protocol: dragging a 1D harmonic trap from \(0\) to \(L\) in time \(\tau\). A naive linear drag lets the cloud lag behind and wastes heat; the optimal protocol jumps the trap at both ends so the cloud itself moves at constant speed along the Wasserstein geodesic, hugging the \(L^2/(T\tau)\) floor.</p>
+  </div>
+
+  <figure class="sim" id="fig3">
+    <div class="sim-frame"><canvas height="330"></canvas></div>
+    <div class="controls">
+      <span><label>duration &tau;</label><input type="range" data-role="tau" min="0.4" max="5.0" step="0.05" value="1.5"><span class="readout" data-role="tlab">1.50</span></span>
+      <span><label>distance L</label><input type="range" data-role="dist" min="0.5" max="4.0" step="0.1" value="2.5"><span class="readout" data-role="llab">2.5</span></span>
+      <span class="legend"><span><i class="sw" style="border-color:#2b5fad"></i>optimal (W&#8322; geodesic)</span>
+      <span><i class="sw" style="border-color:#1f8a63"></i>naive linear drag</span></span>
+    </div>
+    <p class="fig-note" data-role="note">Left: mean position \(m(t)\) of a 1D Gaussian cloud dragged across distance \(L\) in time \(\tau\) (at \(T=1\), \(M=1\)). Right: total excess dissipation \(\Sigma_{\rm ex}\) as a function of \(\tau\). The optimal protocol (Schmiedl&ndash;Seifert) keeps \(\dot m = L/\tau\) constant and sits right on the Wasserstein floor \(L^2/\tau\); the naive linear drag lags and pays strictly more, especially when you hurry.</p>
+    <figcaption><span class="figno">Figure 3.</span> The cost of hurrying. Finite-time transport is bounded below by \(W_2^2/(T\tau)\).</figcaption>
+  </figure>
+</section>
+
+<hr>
+
+<section id="s-4">
+  <div class="measure">
+    <h2><span class="no">Part IV</span>Precision costs heat</h2>
+    <p>In a nonequilibrium steady state, \(\partial_t p = 0\). Both speed limits of Part III go silent: \(\sigma^{\rm ex} = 0\) and \(I(t) = 0\). The density is frozen, and only the rotational current \(w\) is left. Does geometry have anything to say about a system that just sits there and spins?</p>
+    <p>Yes, if you look at a time-integrated current \(J_t\) instead of a one-time density—for example, the number of revolutions a molecular motor completes, or the ticks of a biochemical clock. In 2015, Barato and Seifert discovered a remarkably simple constraint on how reliable such a clock can be, proved in general for diffusions by Gingrich, Horowitz, Perunov and England: the <em>Thermodynamic Uncertainty Relation</em> (TUR):</p>
+    <p>$$\boxed{\;\frac{\mathrm{Var}(J_t)}{\langle J_t\rangle^2} \;\ge\; \frac{2}{\sigma\,t}.\;}$$</p>
+    <p>Read it as a trade-off. To cut the relative error of a steady-state clock in half, you must burn four times as much entropy. A 1% clock cannot run on less than \(20{,}000\,k_B T\) of dissipation, no matter how cleverly you design the potential landscape.</p>
+
+    <h3>TUR is Cram&eacute;r&ndash;Rao on path space</h3>
+    <p>The cleanest proof of the TUR is pure information geometry, due to Hasegawa and Van Vu (2019). Perturb the dynamics by a small parameter \(\theta\) that speeds up the current velocity uniformly, \(\nu_\theta = (1+\theta)\,\nu\), while keeping the stationary density \(p\) fixed. Now treat the time-integrated current \(J_t\) as an estimator of the mean current \(\langle J_t\rangle_\theta\). By the Cram&eacute;r&ndash;Rao bound from <a href="ig.html">the information geometry essay</a>,</p>
+    <p>$$\mathrm{Var}(J_t) \;\ge\; \frac{\big(\partial_\theta \langle J_t\rangle_\theta\big)^2}{\mathcal I_{\rm path}(\theta)}\Bigg|_{\theta=0},$$</p>
+    <p>where \(\mathcal I_{\rm path}\) is the Fisher information of the path measure \(\mathbb P_\theta\) with respect to \(\theta\). Because \(\nu_\theta = (1+\theta)\nu\) simply rescales the current, \(\partial_\theta \langle J_t\rangle_\theta|_{\theta=0} = \langle J_t\rangle\). And
+      <button class="pop" data-target="pp-tur" aria-expanded="false">by Girsanov's formula</button>, the path-space Fisher information of this perturbation is \(\mathcal I_{\rm path}(0) = \frac{1}{2}\sigma t\). Plug both in and the TUR drops out in one line.</p>
+    <div class="popbody" id="pp-tur"><span class="ttl">the path-space Fisher information is half the entropy production</span>
+      <p>To keep the stationary density \(p\) fixed while changing the current velocity from \(\nu\) to \((1+\theta)\nu\), we must change the drift \(b = MF\) to \(b_\theta = b + \theta\,\nu\) (since \(b_\theta - D\nabla\ln p = (1+\theta)\nu\) and \(\nabla\cdot(p\nu)=0\)).</p>
+      <p>By Girsanov's theorem, the KL divergence between the perturbed path measure \(\mathbb P_\theta\) and \(\mathbb P_0\) over \([0,t]\) is</p>
+      <p>$$\mathrm{KL}(\mathbb P_\theta\,\|\,\mathbb P_0) \;=\; \frac{1}{4}\int_0^t \mathbb E_p\!\left[(b_\theta - b)^{\mathsf T} D^{-1}(b_\theta - b)\right]\mathrm ds \;=\; \frac{\theta^2}{4T}\,t\,\mathbb E_p[\nu^{\mathsf T} M^{-1}\nu] \;=\; \frac{\theta^2}{4}\,\sigma\,t.$$</p>
+      <p>Recall from <a href="ig.html">Part I of the information geometry essay</a> that \(\mathrm{KL}(\mathbb P_\theta\|\mathbb P_0) = \tfrac{1}{2}\theta^2\mathcal I_{\rm path}(0) + O(\theta^3)\). Comparing coefficients gives \(\mathcal I_{\rm path}(0) = \tfrac{1}{2}\sigma t\). Substituting into Cram&eacute;r&ndash;Rao yields \(\mathrm{Var}(J_t)/\langle J_t\rangle^2 \ge 2/(\sigma t)\).</p>
+    </div>
+    <p>This is worth pausing on for a moment. Optimal transport governs the cost of <em>changing</em> a distribution (Part III); information geometry governs the precision of <em>sustaining</em> a steady current (Part IV). Both bounds are just Cauchy&ndash;Schwarz in disguise—one on the space of densities, the other on the space of paths.</p>
+    <p>Figure 4 runs a particle around a ring \(S^1\) with a constant drive \(c\) and a potential barrier \(a\sin x\). Watch the empirical precision \(\langle J_t\rangle^2/\mathrm{Var}(J_t)\) against the TUR ceiling \(\sigma t/2\). With a flat ring (\(a=0\)), the clock saturates the bound exactly; add a barrier and drive it hard, and it falls below.</p>
+  </div>
+
+  <figure class="sim" id="fig4">
+    <div class="sim-frame"><div class="split"><div><canvas height="300" data-role="left"></canvas></div><div><canvas height="300" data-role="right"></canvas></div></div></div>
+    <div class="controls">
+      <span><label>drive c</label><input type="range" data-role="drive" min="0.2" max="4.0" step="0.1" value="1.5"><span class="readout" data-role="clab">1.5</span></span>
+      <span><label>barrier a</label><input type="range" data-role="bar" min="0" max="3.0" step="0.1" value="1.2"><span class="readout" data-role="alab">1.2</span></span>
+      <button class="ui" data-role="reset">reset clock</button>
+    </div>
+    <p class="fig-note" data-role="note">Left: 60 independent particles driven around a ring \(S^1\) by \(F = c - a\sin\theta\) at \(T=1\). Right: empirical precision \(\langle J_t\rangle^2/\mathrm{Var}(J_t)\) of their winding number (green) compared with the TUR ceiling \(\sigma t/2\) (blue dashed). Set \(a = 0\): on a flat ring the variance is \(2Tt\) and \(\sigma = c^2/T\), so the clock sits right on the bound.</p>
+    <figcaption><span class="figno">Figure 4.</span> The price of a good clock. Steady-state precision is bounded above by \(\sigma t/2\), a Cram&eacute;r&ndash;Rao bound on path space.</figcaption>
+  </figure>
+</section>
+
+<hr>
+
+<section id="s-5">
+  <div class="measure">
+    <h2><span class="no">Part V</span>What rotation is for</h2>
+    <p>Up to here, rotational currents look like a tax: invisible on densities, burning housekeeping heat just to keep a clock ticking. Now split the state into two coupled subsystems: a <em>system</em> \(x\) (a sensor, a cell, a neural circuit) and an <em>environment</em> \(y\), with independent thermal noise on each (<em>bipartite noise</em>, so \(M = \mathrm{diag}(M_x, M_y)\) and \(\sigma = \sigma_x + \sigma_y\)). Suddenly, staying out of equilibrium is the only way the system can track a moving world.</p>
+    <p>Track how the mutual information \(I(x;y) = \mathbb E[\ln\frac{p(x,y)}{p(x)p(y)}]\) changes in time. Using the joint Fokker&ndash;Planck equation, its derivative splits into two <em>information flows</em>, \(\dot I(x;y) = l_x + l_y\), where</p>
+    <p>$$l_x \;=\; \mathbb E\!\left[\nu_x \cdot \nabla_x \ln p(y\mid x)\right]$$</p>
+    <p>is the <em>learning rate</em>: the expected rate at which the system's own motion climbs the log-belief \(\ln q_x(y)\) (writing \(q_x(y) := p(y\mid x)\)) evaluated at the actual environment state \(y\). In a joint steady state, \(\dot I = 0\), so \(l_x = -l_y\): the environment's motion erodes the correlation, and the system must pump information back at rate \(l_x > 0\) just to stay informed.</p>
+
+    <h3>Marginal rotation carries zero information</h3>
+    <p>Split the system's velocity \(\nu_x(x,y)\) into its average over the environment, \(\bar\nu_x(x) = \mathbb E[\nu_x\mid x]\), and the environment-dependent remainder \(\delta\nu_x = \nu_x - \bar\nu_x\). By Gy&ouml;ngy's projection theorem, \(\bar\nu_x\) is the velocity of the system's own marginal Fokker&ndash;Planck equation, \(\partial_t p_x = -\nabla\cdot(p_x\bar\nu_x)\). In a joint NESS, \(\bar\nu_x\) is \(p_x\)-divergence-free—it is the system's own marginal rotation.</p>
+    <p>How much of the learning rate \(l_x\) does it carry?
+      <button class="pop" data-target="pp-inert" aria-expanded="false">Identically zero</button>. Because the belief score \(s(x,y) = \nabla_x\ln q_x(y)\) has conditional mean zero given \(x\), \(\bar\nu_x\) drops out of \(l_x\) completely:</p>
+    <div class="popbody" id="pp-inert"><span class="ttl">why marginal rotation is information-inert</span>
+      <p>Since \(\int q_x(y)\,\mathrm dy = 1\) for every \(x\), differentiating under the integral gives \(\mathbb E[s\mid x] = \int q_x(y)\,\nabla_x\ln q_x(y)\,\mathrm dy = \nabla_x 1 = 0\). Conditioning on \(x\) first,</p>
+      <p>$$\mathbb E[\bar\nu_x(x)\cdot s(x,y)] \;=\; \mathbb E_x\!\big[\bar\nu_x(x)\cdot \mathbb E[s\mid x]\big] \;=\; 0.$$</p>
+      <p>The exact same orthogonality splits the system's entropy production into a marginal part and a hidden part: \(\sigma_x = \sigma_x^{\rm marg} + \sigma_x^{\rm hid}\), where \(\sigma_x^{\rm hid} = \frac{1}{T}\mathbb E[\delta\nu_x^{\mathsf T} M_x^{-1}\delta\nu_x]\) is the dissipation lost when you coarse-grain away the environment.</p>
+    </div>
+    <p>$$l_x \;=\; \mathbb E[\delta\nu_x \cdot s], \qquad \sigma_x \;=\; \sigma_x^{\rm marg} \;+\; \sigma_x^{\rm hid}.$$</p>
+    <p>All of the information flow lives in \(\delta\nu_x\), the hidden current that disappears when you average over the environment. Applying Cauchy&ndash;Schwarz to \(l_x = \mathbb E[\delta\nu_x\cdot s]\) immediately ties that hidden dissipation to the Fisher metric \(G^{\rm dec}(x) = \mathbb E_{y\sim q_x}[ss^{\mathsf T}]\) of the belief family \(x\mapsto q_x\):</p>
+    <p>$$l_x^2 \;\le\; T\,\sigma_x^{\rm hid}\cdot \mathbb E\,\mathrm{tr}\big(M_x\,G^{\rm dec}(x)\big).$$</p>
+
+    <h3>Switching frames: the protocol-frame second law</h3>
+    <p>Now change your point of view. Instead of averaging over all environment histories at once, freeze a single environment trajectory \(y_{(-\infty,t]}\) and run an ensemble of replicate sensors with independent thermal noise—the repeated-trial experiment of neuroscience and biophysics. Write \(p_t(x) = p(x\mid y_{(-\infty,t]})\) for this trial cloud.</p>
+    <p>In the joint frame, the steady state was static and \(\sigma^{\rm ex} = 0\). In the protocol frame, the trial cloud \(p_t\) moves around chasing \(y_t\), so it has a nonzero Wasserstein excess dissipation \(\sigma^{\rm ex}_{\rm prot}(t)\). Assume the environment does not feel the system (a passive sensor). Then
+      <button class="pop" data-target="pp-prot" aria-expanded="false">a three-line projection argument</button> proves a protocol-frame second law:</p>
+    <div class="popbody" id="pp-prot"><span class="ttl">the protocol-frame second law</span>
+      <p>First, the frame identity: pathwise, \(\sigma_{\rm prot} = \dot Q/T + \frac{\mathrm d}{\mathrm dt}S(p_t)\). Averaged over environment paths, the mean entropy \(\mathbb E[S(p_t)] = H(x_t\mid y_{(-\infty,t]})\) is constant in time, so its derivative averages to zero, leaving \(\mathbb E[\sigma_{\rm prot}] = \dot Q_x/T = \sigma_x + l_x\) (using the bipartite second law \(\sigma_x = \dot Q_x/T - l_x\) at stationarity).</p>
+      <p>Second, the housekeeping bound: write \(\rho_t = p_t(x)/p(x\mid y_t)\), so the trial-cloud velocity is \(\nu^{\rm p} = \nu_x(x,y_t) - D_x\nabla\ln\rho_t\). Because \(\sigma^{\rm hk}_{\rm prot}\) is the squared \(L^2_{M^{-1}}(p_t)\) distance from \(\nu^{\rm p}\) to gradient fields, subtracting the gradient field \(-D_x\nabla\ln\rho_t\) gives \(T\sigma^{\rm hk}_{\rm prot} \le \mathbb E_{p_t}[\nu_x^{\mathsf T} M_x^{-1}\nu_x]\). Averaging over environment paths yields \(\mathbb E[\sigma^{\rm hk}_{\rm prot}] \le \sigma_x\).</p>
+      <p>Subtracting the second from the first gives \(\mathbb E[\sigma^{\rm ex}_{\rm prot}] \ge l_x\).</p>
+    </div>
+    <p>$$\boxed{\;\mathbb E\!\left[\sigma^{\rm ex}_{\rm prot}\right] \;\ge\; l_x.\;}$$</p>
+    <p>What looked like housekeeping circulation in the joint frame becomes Wasserstein excess transport in the protocol frame, and the trial cloud must spend at least the learning rate \(l_x\) on it. Push the trial cloud \(p_t\) forward through the decoding map \(\Psi: x\mapsto q_x\) to get a population of beliefs \(\mu_t = \Psi_\# p_t\) moving on the statistical manifold equipped with the Fisher&ndash;Rao metric. Its Wasserstein speed in Fisher&ndash;Rao geometry is bounded by the hardware's excess dissipation:</p>
+    <p>$$\big|\dot\mu_t\big|^2_{W(\mathrm{FR})} \;\le\; \kappa\,T\sigma^{\rm ex}_{\rm prot}, \qquad \kappa \;=\; \operatorname*{ess\,sup}_x \lambda_{\max}\!\big(M_x^{1/2} G^{\rm dec}(x) M_x^{1/2}\big).$$</p>
+    <p>Define the transport ratio \(R = \kappa\,T\sigma^{\rm ex}_{\rm prot} / |\dot\mu_t|^2_{W(\mathrm{FR})} \ge 1\). Sitting at \(R = 1\) means no dissipation is wasted moving along directions that leave beliefs unchanged, and the sensor's mobility aligns with its inverse decoding Fisher metric: hardware geometry implements belief geometry. In Figure 5, you can watch the same 2D linear sensor in both frames at once, and snap it to an optimal sensor to watch \(R\) drop to \(1\).</p>
+  </div>
+
+  <figure class="sim" id="fig5">
+    <div class="sim-frame"><div class="split"><div><canvas height="310" data-role="left"></canvas></div><div><canvas height="310" data-role="right"></canvas></div></div></div>
+    <div class="controls">
+      <button class="ui" data-role="opt">sensor: generic</button>
+      <button class="ui toggled" data-role="play">pause</button>
+    </div>
+    <p class="fig-note" data-role="note">A 2D linear sensor \((x_1, x_2)\) tracking a 1D Ornstein&ndash;Uhlenbeck environment \(y_t\). Left (joint frame): the stationary density in \((x_1, x_2)\) is static while marginal rotation swirls; the readout splits \(\sigma_x = \sigma_x^{\rm marg} + \sigma_x^{\rm hid}\). Right (protocol frame): 40 replicate trials driven by one frozen environment path \(y_t\); the cloud moves (blue trail), paying excess transport \(\sigma^{\rm ex}_{\rm prot} \ge l_x\). Toggle to the <em>optimal sensor</em>: the motion aligns with the decoding direction \(M_x B^{\mathsf T}\) and the transport ratio \(R\) snaps to \(1.000\).</p>
+    <figcaption><span class="figno">Figure 5.</span> Two frames of a sensor. Rotational housekeeping in the joint frame becomes Wasserstein belief transport in the protocol frame.</figcaption>
+  </figure>
+
+  <div class="measure">
+    <h3>One last twist: rate coding</h3>
+    <p>Everything in this section so far measured information held in the sensor's state at a single time: \(I(x_t;y_t)\), \(l_x\), and the trial cloud \(p_t\). What if the sensor lives on a ring \(S^1\) and encodes \(y_t\) in its <em>winding speed</em>, \(\mathrm d\theta = (c_0 + g\,y_t)\,\mathrm dt + \sqrt{2D}\,\mathrm dW\)? Conditioned on the environment path, \(\theta_t\) is uniform on the circle, so \(I(\theta_t;y_t) = 0\), \(l_x = 0\), and \(\sigma^{\rm ex}_{\rm prot} = 0\). State-based metrics see nothing at all. Yet the ring's history transmits information at a nonzero transfer entropy rate \(T_{y\to\theta} > 0\), paid for by the environment-modulated part of the circulation, \(4T_{y\to x} \le \sigma_x^{\rm hid} + 2l_x + \mathbb E\,\mathrm{tr}(D_x G^{\rm dec})\). Excess transport pays for stored beliefs; hidden circulation pays for transmitted information.</p>
+
+    <h3>The sectors, in one table</h3>
+    <table class="dict">
+      <tr><th></th><th>Excess (\(\sigma^{\rm ex}\))</th><th>Housekeeping (\(\sigma^{\rm rot}\))</th><th>Hidden / Protocol (\(\sigma^{\rm hid}, \sigma^{\rm ex}_{\rm prot}\))</th></tr>
+      <tr><td>what moves</td><td>the density \(p_t\)</td><td>particles along closed loops</td><td>the trial cloud \(p(x\mid y_{\le t})\)</td></tr>
+      <tr><td>velocity field</td><td>gradient, \(M\nabla\phi\)</td><td>divergence-free, \(\nabla\cdot(pw)=0\)</td><td>environment-dependent \(\delta\nu_x\)</td></tr>
+      <tr><td>governing geometry</td><td>Wasserstein (OT)</td><td>path-space Fisher (IG)</td><td>OT on hardware, Fisher&ndash;Rao on beliefs</td></tr>
+      <tr><td>headline bound</td><td>\(\Sigma_{\rm ex} \ge W_2^2/(T\tau)\)</td><td>\(\mathrm{Var}(J_t)/\langle J_t\rangle^2 \ge 2/(\sigma t)\)</td><td>\(\mathbb E[\sigma^{\rm ex}_{\rm prot}] \ge l_x\)</td></tr>
+      <tr><td>in a single-system NESS</td><td>zero</td><td>all of \(\sigma\)</td><td>&mdash;</td></tr>
+      <tr><td>information role</td><td>writing/erasing state</td><td>clock precision (alone)</td><td>tracking &amp; rate coding</td></tr>
+    </table>
+  </div>
+</section>
+
+<hr>
+
+<section id="s-coda">
+  <div class="measure">
+    <h2><span class="no">Coda</span>Fine print, and the road onward</h2>
+    <p>Three places where the clean overdamped picture gets harder.</p>
+    <p><em>Inertia.</em> Everything above was overdamped: position only, no momentum. Put velocity back in (Kramers' equation) and time reversal flips the sign of momentum. Hamiltonian motion then circulates at zero entropy production, which splits currents into reversible and irreversible parts and tests whether "rotational" or "dissipative" is the right category.</p>
+    <p><em>Discrete states.</em> Biochemical networks and molecular motors live on discrete graphs rather than \(\mathbb R^d\). The Wasserstein metric is replaced by Maas's discrete transport metric (or Van Vu and Saito's \(W_1\)-type bounds), and the orthogonal Helmholtz split is replaced by information-geometric Bregman projections (Kolchinsky, Dechant, Yoshimura and Ito).</p>
+    <p><em>Coarse-graining.</em> Measuring \(\sigma\) from real data—say, from neural recordings—only ever sees a coarse-grained projection, which strictly underestimates the true dissipation (\(\sigma_x \ge \sigma_x^{\rm marg}\)). Worse, structured observation noise can masquerade as intrinsic mobility \(M\), confounding directional quantities like \(R\) unless the observation model separates the two.</p>
+    <p>We started in <a href="fpe.html">the first essay</a> with a pollen grain rolling downhill in a bowl. Taking away the bowl's gradient turned out to be the whole bridge between the rest of the series: the arrow of time is a KL divergence on paths, finite-time relaxation is optimal transport, steady-state precision is Cram&eacute;r&ndash;Rao, and a sensor tracking a moving world is where both geometries finally have to match.</p>
+
+    <h3>Further reading</h3>
+    <ul class="refs">
+      <li>Udo Seifert, <em>Stochastic thermodynamics, fluctuation theorems and molecular machines</em>. <a href="https://arxiv.org/abs/1205.4176">arXiv:1205.4176</a> (Rep. Prog. Phys. 75, 2012). The standard review for definitions, sign conventions, and fluctuation theorems.</li>
+      <li>Luca Peliti &amp; Simone Pigolotti, <em>Stochastic Thermodynamics: An Introduction</em>. <a href="https://press.princeton.edu/node/55273">Princeton, 2021</a>. The cleanest textbook entry; chapter 5 covers information thermodynamics.</li>
+      <li>Ken Sekimoto, <em>Stochastic Energetics</em>. <a href="https://doi.org/10.1007/978-3-642-05411-2">Springer, 2010</a>. Where pathwise heat and work for Langevin equations were laid out.</li>
+      <li>Gavin E. Crooks, <em>Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences</em>. <a href="https://arxiv.org/abs/cond-mat/9901352">arXiv:cond-mat/9901352</a> (Phys. Rev. E 60, 1999).</li>
+      <li>M. Nakazato &amp; S. Ito, <em>Geometrical aspects of entropy production in stochastic thermodynamics based on Wasserstein distance</em>. <a href="https://arxiv.org/abs/2103.00503">arXiv:2103.00503</a> (2021). The excess/housekeeping split and Wasserstein speed limit.</li>
+      <li>S. Ito &amp; A. Dechant, <em>Stochastic time evolution, information geometry, and the Cram&eacute;r&ndash;Rao bound</em>. <a href="https://arxiv.org/abs/1810.06832">arXiv:1810.06832</a> (Phys. Rev. X 10, 2020).</li>
+      <li>A. C. Barato &amp; U. Seifert, <em>Thermodynamic uncertainty relation for biomolecular processes</em>. <a href="https://arxiv.org/abs/1502.05944">arXiv:1502.05944</a> (Phys. Rev. Lett. 114, 2015).</li>
+      <li>Y. Hasegawa &amp; T. Van Vu, <em>Uncertainty relations in stochastic processes: an information inequality approach</em>. <a href="https://arxiv.org/abs/1809.03292">arXiv:1809.03292</a> (2019). TUR as a path-space Cram&eacute;r&ndash;Rao bound.</li>
+      <li>A. Kolchinsky, A. Dechant, K. Yoshimura &amp; S. Ito, <em>Information geometry of excess and housekeeping entropy production</em>. <a href="https://arxiv.org/abs/2206.14599">arXiv:2206.14599</a> (2022).</li>
+      <li>J. M. Horowitz &amp; M. Esposito, <em>Thermodynamics with continuous information flow</em>. <a href="https://arxiv.org/abs/1402.3276">arXiv:1402.3276</a> (Phys. Rev. X 4, 2014).</li>
+      <li>D. Hartich, A. C. Barato &amp; U. Seifert, <em>Stochastic thermodynamics of bipartite systems: transfer entropy inequalities and a Maxwell's demon interpretation</em>. <a href="https://arxiv.org/abs/1402.0419">arXiv:1402.0419</a> (2014).</li>
+    </ul>
+  </div>
+</section>
+
+<footer></footer>
+
+<script>
+/* ---- part indicator ---- */
+(function(){
+  var nav = document.getElementById('partnav');
+  if(!nav) return;
+  var links = [].slice.call(nav.querySelectorAll('a'));
+  var secs  = links.map(function(a){ return document.getElementById(a.dataset.sec); });
+  var queued = false;
+  function update(){
+    queued = false;
+    var mark = window.scrollY + window.innerHeight*0.28, idx = 0;
+    for(var i=0;i<secs.length;i++){
+      if(secs[i] && secs[i].getBoundingClientRect().top + window.scrollY <= mark) idx = i;
+    }
+    for(var j=0;j<links.length;j++) links[j].classList.toggle('on', j===idx);
+  }
+  function onScroll(){ if(!queued){ queued = true; requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  window.addEventListener('load', function(){ update(); setTimeout(update, 1200); });
+  update();
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+const INK='#111', GRAY='#999', LINE='#ddd', BLUE='#2b5fad', GREEN='#1f8a63';
+let sp=null;
+function rnd(){ if(sp!==null){const v=sp;sp=null;return v;}
+  let u,v,s2; do{u=Math.random()*2-1;v=Math.random()*2-1;s2=u*u+v*v;}while(s2>=1||s2===0);
+  const f=Math.sqrt(-2*Math.log(s2)/s2); sp=v*f; return u*f; }
+function fit(c){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=Math.round(c.clientWidth*dpr), h=Math.round(c.clientHeight*dpr);
+  if(c.width!==w||c.height!==h){ c.width=w; c.height=h; }
+const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); return x;
+}
+function lab(ctx,t,x,y,col,align){ ctx.font='11px Palatino, Georgia, serif'; ctx.fillStyle=col||GRAY;
+  const W=ctx.canvas.clientWidth, tw=ctx.measureText(t).width, a=align||'left';
+  const room=a==='left'?W-x-4:(a==='right'?x-4:2*Math.min(x,W-x)-8);
+  if(tw>room&&room>0) ctx.font=Math.max(7,11*room/tw).toFixed(1)+'px Palatino, Georgia, serif';
+  ctx.textAlign=a; ctx.fillText(t,x,y); ctx.textAlign='left'; }
+function canvasPos(c,ev){ const r=c.getBoundingClientRect(); return [ev.clientX-r.left, ev.clientY-r.top]; }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function arrow(ctx,x0,y0,x1,y1,col,lw){
+  const dx=x1-x0, dy=y1-y0, L=Math.hypot(dx,dy); if(L<1.5) return;
+  const ux=dx/L, uy=dy/L, ah=Math.min(6,L*0.45);
+  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=lw||1.2;
+  ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1,y1);
+  ctx.lineTo(x1-ah*ux+ah*0.45*uy, y1-ah*uy-ah*0.45*ux);
+  ctx.lineTo(x1-ah*ux-ah*0.45*uy, y1-ah*uy+ah*0.45*ux);
+  ctx.closePath(); ctx.fill();
+}
+
+// =================== FIGURE 1: arrow of time ===================
+function Fig1(){
+  const s=this, fig=document.getElementById('fig1');
+  s.fig=fig; s.active=false;
+  s.cL=fig.querySelector('canvas[data-role=left]'); s.cR=fig.querySelector('canvas[data-role=right]');
+  s.playing=true; s.omega=1.2;
+  const q=r=>fig.querySelector('[data-role='+r+']');
+  const omS=q('omega'), omL=q('olab');
+  s.reset=function(){
+    s.x=rnd(); s.y=rnd(); s.t=0; s.llr=0;
+    s.trail=[[s.x,s.y]]; s.hist=[[0,0]];
+  };
+  omS.addEventListener('input',()=>{ s.omega=parseFloat(omS.value); omL.textContent=s.omega.toFixed(2); s.reset(); });
+  q('reset').addEventListener('click',()=>s.reset());
+  q('play').addEventListener('click',function(){ s.playing=!s.playing; this.textContent=s.playing?'pause':'play'; this.classList.toggle('toggled',s.playing); });
+  s.reset();
+  s.step=function(){
+    if(!s.playing) return;
+    const dt=0.015, sd=Math.sqrt(2*dt), w=s.omega;
+    for(let k=0;k<2;k++){
+      const fx=-s.x-w*s.y, fy=w*s.x-s.y;
+      const nx=s.x+fx*dt+sd*rnd(), ny=s.y+fy*dt+sd*rnd();
+      // Stratonovich midpoint for rotational heat: w * (x dy - y dx)
+      const mx=0.5*(s.x+nx), my=0.5*(s.y+ny);
+      s.llr += w*(mx*(ny-s.y) - my*(nx-s.x));
+      s.x=nx; s.y=ny; s.t+=dt;
+    }
+    s.trail.push([s.x,s.y]); if(s.trail.length>260) s.trail.shift();
+    s.hist.push([s.t,s.llr]); if(s.hist.length>400) s.hist.shift();
+  };
+  s.draw=function(){
+    // left: 2D trap + swirl
+    { const ctx=fit(s.cL), w=s.cL.clientWidth, h=s.cL.clientHeight;
+      ctx.clearRect(0,0,w,h);
+      const cx=w/2, cy=h/2-6, sc=Math.min(w,h)*0.125;
+      const X=v=>cx+v*sc, Y=v=>cy-v*sc;
+      // concentric circles of stationary Gaussian
+      ctx.strokeStyle='rgba(17,17,17,0.08)';
+      for(const r of [1,2,3]){ ctx.beginPath(); ctx.arc(cx,cy,r*sc,0,7); ctx.stroke(); }
+      // steady current arrows nu = omega*(-y, x)
+      if(s.omega>0.01){
+        const step=1.1;
+        for(let gx=-2.2;gx<=2.21;gx+=step) for(let gy=-2.2;gy<=2.21;gy+=step){
+          if(Math.hypot(gx,gy)<0.4||Math.hypot(gx,gy)>2.8) continue;
+          const vx=-s.omega*gy, vy=s.omega*gx, len=Math.min(0.45,0.16*Math.hypot(vx,vy));
+          const u=Math.hypot(vx,vy);
+          arrow(ctx,X(gx),Y(gy),X(gx+vx/u*len),Y(gy+vy/u*len),'rgba(31,138,99,0.38)',1);
+        }
+      }
+      // trail
+      ctx.beginPath();
+      for(let i=0;i<s.trail.length;i++){ const p=s.trail[i]; i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])); }
+      ctx.strokeStyle='rgba(43,95,173,0.55)'; ctx.lineWidth=1.4; ctx.stroke();
+      ctx.beginPath(); ctx.arc(X(s.x),Y(s.y),4.5,0,7); ctx.fillStyle=INK; ctx.fill();
+      lab(ctx,'2D trap with rotational drive ω = '+s.omega.toFixed(2),8,14);
+      lab(ctx,'σ = 2ω² = '+(2*s.omega*s.omega).toFixed(2)+' nats/s',8,h-8,INK);
+    }
+    // right: log-likelihood ratio vs sigma*t
+    { const ctx=fit(s.cR), w=s.cR.clientWidth, h=s.cR.clientHeight;
+      ctx.clearRect(0,0,w,h);
+      const x0=36, x1=w-12, y0=20, y1=h-32;
+      const t0=s.hist[0][0], t1=Math.max(t0+1, s.hist[s.hist.length-1][0]);
+      const sig=2*s.omega*s.omega;
+      let ymax=Math.max(4, sig*t1*1.15), ymin=-2;
+      for(const p of s.hist){ ymax=Math.max(ymax,p[1]+1); ymin=Math.min(ymin,p[1]-1); }
+      const X=t=>x0+(t-t0)/(t1-t0)*(x1-x0), Y=v=>y1-(v-ymin)/(ymax-ymin)*(y1-y0);
+      // zero line
+      ctx.strokeStyle=LINE; ctx.beginPath(); ctx.moveTo(x0,Y(0)); ctx.lineTo(x1,Y(0)); ctx.stroke();
+      ctx.strokeStyle=LINE; ctx.strokeRect(x0,y0,x1-x0,y1-y0);
+      // theoretical mean sigma*t
+      ctx.setLineDash([5,4]); ctx.strokeStyle=GRAY; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.moveTo(X(t0),Y(sig*t0)); ctx.lineTo(X(t1),Y(sig*t1)); ctx.stroke(); ctx.setLineDash([]);
+      // empirical LLR
+      ctx.beginPath();
+      for(let i=0;i<s.hist.length;i++){ const p=s.hist[i]; i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])); }
+      ctx.strokeStyle=BLUE; ctx.lineWidth=1.8; ctx.stroke();
+      lab(ctx,'log(P / ΘP)  vs.  σt',x0+4,14);
+      lab(ctx,'t = '+s.t.toFixed(1)+'   LLR = '+s.llr.toFixed(2)+'   σt = '+(sig*s.t).toFixed(2),x0,h-8,INK);
+    }
+  };
+}
+
+// =================== FIGURE 2: Pythagorean split ===================
+function Fig2(){
+  const s=this, fig=document.getElementById('fig2');
+  s.fig=fig; s.active=false; s.c=fig.querySelector('canvas');
+  s.omega=1.0; s.m=[2.2, 1.0]; s.showEx=true; s.showRot=true; s.moving=true;
+  const q=r=>fig.querySelector('[data-role='+r+']');
+  const omS=q('omega'), omL=q('olab');
+  omS.addEventListener('input',()=>{ s.omega=parseFloat(omS.value); omL.textContent=s.omega.toFixed(2); });
+  q('showEx').addEventListener('click',function(){ s.showEx=!s.showEx; this.classList.toggle('toggled',s.showEx); });
+  q('showRot').addEventListener('click',function(){ s.showRot=!s.showRot; this.classList.toggle('toggled',s.showRot); });
+  q('release').addEventListener('click',()=>{ s.m=[2.4,1.2]; s.moving=true; });
+  s.geo=function(w,h){ const cx=w*0.38, cy=h/2, sc=Math.min(w*0.36,h*0.44)/3.2;
+    return {cx,cy,sc, X:v=>cx+v*sc, Y:v=>cy-v*sc, x:px=>(px-cx)/sc, y:py=>(cy-py)/sc}; };
+  let drag=false;
+  s.c.addEventListener('pointerdown',ev=>{ const [px,py]=canvasPos(s.c,ev), G=s.geo(s.c.clientWidth,s.c.clientHeight);
+    if(px<s.c.clientWidth*0.72){ drag=true; s.moving=false; s.c.setPointerCapture(ev.pointerId); s.m=[clamp(G.x(px),-2.8,2.8),clamp(G.y(py),-2.5,2.5)]; ev.preventDefault(); } });
+  s.c.addEventListener('pointermove',ev=>{ if(!drag) return; const [px,py]=canvasPos(s.c,ev), G=s.geo(s.c.clientWidth,s.c.clientHeight);
+    s.m=[clamp(G.x(px),-2.8,2.8),clamp(G.y(py),-2.5,2.5)]; });
+  const up=()=>{ if(drag){ drag=false; s.moving=true; } }; s.c.addEventListener('pointerup',up); s.c.addEventListener('pointercancel',up);
+  s.c.style.cursor='crosshair';
+  s.step=function(){
+    if(!s.moving) return;
+    const dt=0.012, w=s.omega;
+    const dm1=-s.m[0]-w*s.m[1], dm2=w*s.m[0]-s.m[1];
+    s.m[0]+=dm1*dt; s.m[1]+=dm2*dt;
+  };
+  s.draw=function(){
+    const ctx=fit(s.c), w=s.c.clientWidth, h=s.c.clientHeight, G=s.geo(w,h);
+    ctx.clearRect(0,0,w,h);
+    // origin crosshair
+    ctx.strokeStyle=LINE; ctx.beginPath(); ctx.moveTo(G.X(-3),G.Y(0)); ctx.lineTo(G.X(3),G.Y(0));
+    ctx.moveTo(G.X(0),G.Y(-2.6)); ctx.lineTo(G.X(0),G.Y(2.6)); ctx.stroke();
+    // Gaussian cloud circle (1-sigma & 2-sigma)
+    const mx=s.m[0], my=s.m[1];
+    ctx.fillStyle='rgba(17,17,17,0.06)'; ctx.beginPath(); ctx.arc(G.X(mx),G.Y(my),1.4*G.sc,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(17,17,17,0.35)'; ctx.beginPath(); ctx.arc(G.X(mx),G.Y(my),1.0*G.sc,0,7); ctx.stroke();
+    const om=s.omega, dm1=-mx-om*my, dm2=om*mx-my;
+    // draw vector fields on a ring around m
+    const pts=[[0,0],[0.9,0],[-0.9,0],[0,0.9],[0,-0.9],[0.65,0.65],[-0.65,0.65],[0.65,-0.65],[-0.65,-0.65]];
+    const scv=0.22;
+    for(const [dx,dy] of pts){
+      const px=mx+dx, py=my+dy;
+      if(s.showEx) arrow(ctx,G.X(px),G.Y(py),G.X(px+dm1*scv),G.Y(py+dm2*scv),BLUE,1.4);
+      if(s.showRot && om>0.01){
+        const wx=-om*dy, wy=om*dx;
+        arrow(ctx,G.X(px),G.Y(py),G.X(px+wx*scv),G.Y(py+wy*scv),GREEN,1.4);
+      }
+    }
+    ctx.beginPath(); ctx.arc(G.X(mx),G.Y(my),5,0,7); ctx.fillStyle=INK; ctx.fill();
+    // right side: bar chart of sigma = sigma_ex + sigma_rot
+    const bx=w*0.74, bw=w*0.22, by0=50, by1=h-46;
+    const sEx=dm1*dm1+dm2*dm2, sRot=2*om*om, sTot=sEx+sRot, smax=Math.max(12,sTot*1.1);
+    const barW=bw*0.26, H=v=>v/smax*(by1-by0);
+    // excess
+    ctx.fillStyle=BLUE; ctx.fillRect(bx, by1-H(sEx), barW, H(sEx));
+    // rot
+    ctx.fillStyle=GREEN; ctx.fillRect(bx+barW*1.3, by1-H(sRot), barW, H(sRot));
+    // total (stacked)
+    ctx.fillStyle=BLUE; ctx.fillRect(bx+barW*2.6, by1-H(sEx), barW, H(sEx));
+    ctx.fillStyle=GREEN; ctx.fillRect(bx+barW*2.6, by1-H(sTot), barW, H(sRot));
+    ctx.strokeStyle=INK; ctx.beginPath(); ctx.moveTo(bx-6,by1); ctx.lineTo(bx+bw+4,by1); ctx.stroke();
+    lab(ctx,'σ_ex',bx+barW/2,by1+14,BLUE,'center');
+    lab(ctx,'σ_rot',bx+barW*1.8,by1+14,GREEN,'center');
+    lab(ctx,'σ_tot',bx+barW*3.1,by1+14,INK,'center');
+    lab(ctx,'σ_ex = '+sEx.toFixed(2)+'   σ_rot = '+sRot.toFixed(2)+'   σ = '+sTot.toFixed(2),10,h-10,INK);
+    lab(ctx,'drag the cloud to displace it',10,16);
+  };
+}
+
+// =================== FIGURE 3: speed limits ===================
+function Fig3(){
+  const s=this, fig=document.getElementById('fig3');
+  s.fig=fig; s.active=false; s.c=fig.querySelector('canvas');
+  s.tau=1.5; s.L=2.5; s.dirty=true;
+  const q=r=>fig.querySelector('[data-role='+r+']');
+  const tS=q('tau'), lS=q('dist');
+  s.read=function(){
+    s.tau=parseFloat(tS.value); s.L=parseFloat(lS.value);
+    q('tlab').textContent=s.tau.toFixed(2); q('llab').textContent=s.L.toFixed(1);
+    s.dirty=true;
+  };
+  tS.addEventListener('input',s.read); lS.addEventListener('input',s.read); s.read();
+  // excess dissipation of a linear-drag protocol scaled to reach L at t=tau
+  function sigLin(L,tau){
+    const denom=tau-1+Math.exp(-tau);
+    const intSq=tau - 2*(1-Math.exp(-tau)) + 0.5*(1-Math.exp(-2*tau));
+    return (L*L)/(denom*denom)*intSq;
+  }
+  s.step=function(){};
+  s.draw=function(){
+    if(!s.dirty) return; s.dirty=false;
+    const ctx=fit(s.c), w=s.c.clientWidth, h=s.c.clientHeight;
+    ctx.clearRect(0,0,w,h);
+    const mid=w*0.48, pad=36, y0=26, y1=h-44;
+    // left: m(t) over [0, tau]
+    { const x0=pad, x1=mid-18, L=s.L, tau=s.tau;
+      const X=t=>x0+(t/tau)*(x1-x0), Y=v=>y1-(v/(L*1.08))*(y1-y0);
+      ctx.strokeStyle=LINE; ctx.strokeRect(x0,y0,x1-x0,y1-y0);
+      // optimal: straight line
+      ctx.strokeStyle=BLUE; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(tau),Y(L)); ctx.stroke();
+      // naive linear drag scaled to hit L at tau
+      const denom=tau-1+Math.exp(-tau);
+      ctx.strokeStyle=GREEN; ctx.lineWidth=2; ctx.beginPath();
+      for(let i=0;i<=120;i++){ const t=tau*i/120, m=L*(t-1+Math.exp(-t))/denom;
+        i?ctx.lineTo(X(t),Y(m)):ctx.moveTo(X(t),Y(m)); }
+      ctx.stroke(); ctx.lineWidth=1;
+      lab(ctx,'cloud mean m(t) from 0 to L',x0,15);
+      lab(ctx,'0',x0,y1+14,GRAY,'center'); lab(ctx,'τ = '+tau.toFixed(2),x1,y1+14,GRAY,'right');
+      lab(ctx,'L',x0-6,Y(L)+4,GRAY,'right');
+    }
+    // right: Sigma_ex vs tau
+    { const x0=mid+26, x1=w-16, L=s.L;
+      const tmin=0.4, tmax=5.0, smax=Math.min(60, sigLin(L,tmin)*1.05);
+      const X=t=>x0+(t-tmin)/(tmax-tmin)*(x1-x0), Y=v=>y1-Math.min(v/smax,1.02)*(y1-y0);
+      ctx.strokeStyle=LINE; ctx.strokeRect(x0,y0,x1-x0,y1-y0);
+      // floor L^2/tau
+      ctx.strokeStyle=BLUE; ctx.lineWidth=2; ctx.beginPath();
+      for(let i=0;i<=120;i++){ const t=tmin+(tmax-tmin)*i/120; i?ctx.lineTo(X(t),Y(L*L/t)):ctx.moveTo(X(t),Y(L*L/t)); }
+      ctx.stroke();
+      // naive linear drag
+      ctx.strokeStyle=GREEN; ctx.lineWidth=2; ctx.beginPath();
+      for(let i=0;i<=120;i++){ const t=tmin+(tmax-tmin)*i/120; i?ctx.lineTo(X(t),Y(sigLin(L,t))):ctx.moveTo(X(t),Y(sigLin(L,t))); }
+      ctx.stroke(); ctx.lineWidth=1;
+      // current tau markers
+      const sOpt=L*L/s.tau, sNav=sigLin(L,s.tau);
+      ctx.setLineDash([3,3]); ctx.strokeStyle=GRAY; ctx.beginPath(); ctx.moveTo(X(s.tau),y0); ctx.lineTo(X(s.tau),y1); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(X(s.tau),Y(sOpt),4.5,0,7); ctx.fillStyle=BLUE; ctx.fill();
+      ctx.beginPath(); ctx.arc(X(s.tau),Y(sNav),4.5,0,7); ctx.fillStyle=GREEN; ctx.fill();
+      lab(ctx,'excess dissipation Σ_ex vs. duration τ',x0,15);
+      lab(ctx,'0.4',x0,y1+14,GRAY,'center'); lab(ctx,'5.0',x1,y1+14,GRAY,'right');
+      lab(ctx,'W₂²/(Tτ) = '+sOpt.toFixed(2)+'    naive drag = '+sNav.toFixed(2)+'    ratio = '+(sNav/sOpt).toFixed(3),10,h-8,INK);
+    }
+  };
+}
+
+// =================== FIGURE 4: TUR clock ===================
+function Fig4(){
+  const s=this, fig=document.getElementById('fig4');
+  s.fig=fig; s.active=false;
+  s.cL=fig.querySelector('canvas[data-role=left]'); s.cR=fig.querySelector('canvas[data-role=right]');
+  s.c=1.5; s.a=1.2;
+  const N=60, q=r=>fig.querySelector('[data-role='+r+']');
+  const cS=q('drive'), aS=q('bar');
+  s.reset=function(){
+    s.th=new Float64Array(N); s.th0=new Float64Array(N);
+    for(let i=0;i<N;i++){ s.th[i]=Math.random()*2*Math.PI; s.th0[i]=s.th[i]; }
+    s.t=0; s.hist=[];
+  };
+  cS.addEventListener('input',()=>{ s.c=parseFloat(cS.value); q('clab').textContent=s.c.toFixed(1); s.reset(); });
+  aS.addEventListener('input',()=>{ s.a=parseFloat(aS.value); q('alab').textContent=s.a.toFixed(1); s.reset(); });
+  q('reset').addEventListener('click',()=>s.reset());
+  s.reset();
+  s.step=function(){
+    const dt=0.015, sd=Math.sqrt(2*dt), c=s.c, a=s.a;
+    for(let step=0;step<2;step++){
+      for(let i=0;i<N;i++) s.th[i]+=(c-a*Math.sin(s.th[i]))*dt+sd*rnd();
+      s.t+=dt;
+    }
+    if(s.t>0.2){
+      let mean=0, m2=0;
+      for(let i=0;i<N;i++){ const j=s.th[i]-s.th0[i]; mean+=j; m2+=j*j; }
+      mean/=N; const vr=Math.max(1e-6, m2/N-mean*mean);
+      const prec=(mean*mean)/vr;
+      // exact NESS entropy production on S^1: sigma = c * <v> / T
+      const sigEst=c*(mean/s.t);
+      s.hist.push([s.t, prec, 0.5*sigEst*s.t]);
+      if(s.hist.length>260) s.hist.shift();
+    }
+  };
+  s.draw=function(){
+    // left: ring
+    { const ctx=fit(s.cL), w=s.cL.clientWidth, h=s.cL.clientHeight;
+      ctx.clearRect(0,0,w,h);
+      const cx=w/2, cy=h/2, R=Math.min(w,h)*0.34;
+      // barrier indicator
+      ctx.strokeStyle=LINE; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
+      for(let i=0;i<N;i++){
+        const ang=s.th[i], r=R+(i%5-2)*2.5;
+        ctx.beginPath(); ctx.arc(cx+r*Math.cos(ang), cy-r*Math.sin(ang), 2.5, 0, 7);
+        ctx.fillStyle='rgba(31,138,99,0.7)'; ctx.fill();
+      }
+      lab(ctx,'60 particles on S¹ (drive c = '+s.c.toFixed(1)+', barrier a = '+s.a.toFixed(1)+')',8,14);
+      lab(ctx,'t = '+s.t.toFixed(1),8,h-8,INK);
+    }
+    // right: precision vs TUR ceiling
+    { const ctx=fit(s.cR), w=s.cR.clientWidth, h=s.cR.clientHeight;
+      ctx.clearRect(0,0,w,h);
+      const x0=36, x1=w-12, y0=20, y1=h-32;
+      ctx.strokeStyle=LINE; ctx.strokeRect(x0,y0,x1-x0,y1-y0);
+      if(s.hist.length>2){
+        const t0=s.hist[0][0], t1=s.hist[s.hist.length-1][0];
+        let ymax=2; for(const p of s.hist) ymax=Math.max(ymax,p[1]*1.15,p[2]*1.15);
+        const X=t=>x0+(t-t0)/(t1-t0)*(x1-x0), Y=v=>y1-(v/ymax)*(y1-y0);
+        // TUR ceiling
+        ctx.setLineDash([5,4]); ctx.strokeStyle=BLUE; ctx.lineWidth=1.6;
+        ctx.beginPath(); for(let i=0;i<s.hist.length;i++) i?ctx.lineTo(X(s.hist[i][0]),Y(s.hist[i][2])):ctx.moveTo(X(s.hist[i][0]),Y(s.hist[i][2]));
+        ctx.stroke(); ctx.setLineDash([]);
+        // empirical precision
+        ctx.strokeStyle=GREEN; ctx.lineWidth=1.8;
+        ctx.beginPath(); for(let i=0;i<s.hist.length;i++) i?ctx.lineTo(X(s.hist[i][0]),Y(s.hist[i][1])):ctx.moveTo(X(s.hist[i][0]),Y(s.hist[i][1]));
+        ctx.stroke();
+        const L=s.hist[s.hist.length-1];
+        lab(ctx,'precision = '+L[1].toFixed(2)+'    TUR ceiling σt/2 = '+L[2].toFixed(2),x0,h-8,INK);
+      }
+      lab(ctx,'⟨J_t⟩² / Var(J_t)  vs.  σt / 2',x0+4,14);
+    }
+  };
+}
+
+// =================== FIGURE 5: two frames of a sensor ===================
+function Fig5(){
+  const s=this, fig=document.getElementById('fig5');
+  s.fig=fig; s.active=false;
+  s.cL=fig.querySelector('canvas[data-role=left]'); s.cR=fig.querySelector('canvas[data-role=right]');
+  s.opt=false; s.playing=true;
+  const N=40, q=r=>fig.querySelector('[data-role='+r+']');
+  s.reset=function(){
+    s.y=0; s.xs=new Float64Array(N*2); s.m=[0,0]; s.mTrail=[[0,0]];
+    for(let i=0;i<N;i++){ s.xs[2*i]=rnd()*0.7; s.xs[2*i+1]=rnd()*0.7; }
+  };
+  q('opt').addEventListener('click',function(){
+    s.opt=!s.opt;
+    this.textContent=s.opt?'sensor: optimal (R = 1)':'sensor: generic';
+    this.classList.toggle('toggled',s.opt);
+    s.reset();
+  });
+  q('play').addEventListener('click',function(){ s.playing=!s.playing; this.textContent=s.playing?'pause':'play'; this.classList.toggle('toggled',s.playing); });
+  s.reset();
+  s.params=function(){
+    // generic: rotating internal drift; optimal: conservative + aligned with input
+    if(!s.opt) return {a11:-1.2, a12:-1.4, a21:1.4, a22:-1.2, g1:1.5, g2:0.4, sMarg:3.92, sHid:0.84, lx:0.52, R:1.48};
+    return {a11:-2.0, a12:0.0, a21:0.0, a22:-2.0, g1:2.0, g2:0.0, sMarg:0.00, sHid:0.67, lx:0.67, R:1.000};
+  };
+  s.step=function(){
+    if(!s.playing) return;
+    const dt=0.018, sd=Math.sqrt(2*dt), P=s.params();
+    s.y += -s.y*dt + sd*rnd();
+    let m1=0, m2=0;
+    for(let i=0;i<N;i++){
+      const x1=s.xs[2*i], x2=s.xs[2*i+1];
+      const nx1=x1+(P.a11*x1+P.a12*x2+P.g1*s.y)*dt+sd*rnd();
+      const nx2=x2+(P.a21*x1+P.a22*x2+P.g2*s.y)*dt+sd*rnd();
+      s.xs[2*i]=nx1; s.xs[2*i+1]=nx2; m1+=nx1; m2+=nx2;
+    }
+    s.m=[m1/N, m2/N];
+    s.mTrail.push([s.m[0],s.m[1]]); if(s.mTrail.length>140) s.mTrail.shift();
+  };
+  s.draw=function(){
+    const P=s.params();
+    // left: joint frame (static density + marginal rotation)
+    { const ctx=fit(s.cL), w=s.cL.clientWidth, h=s.cL.clientHeight;
+      ctx.clearRect(0,0,w,h);
+      const cx=w/2, cy=h/2-6, sc=Math.min(w,h)*0.14;
+      const X=v=>cx+v*sc, Y=v=>cy-v*sc;
+      ctx.strokeStyle='rgba(17,17,17,0.12)';
+      for(const r of [1,2]){ ctx.beginPath(); ctx.arc(cx,cy,r*sc,0,7); ctx.stroke(); }
+      if(!s.opt){
+        for(let gx=-1.8;gx<=1.81;gx+=0.9) for(let gy=-1.8;gy<=1.81;gy+=0.9){
+          if(Math.hypot(gx,gy)<0.4||Math.hypot(gx,gy)>2.2) continue;
+          const vx=-1.4*gy, vy=1.4*gx, u=Math.hypot(vx,vy);
+          arrow(ctx,X(gx),Y(gy),X(gx+vx/u*0.35),Y(gy+vy/u*0.35),'rgba(31,138,99,0.45)',1.1);
+        }
+      } else {
+        lab(ctx,'marginal rotation = 0',cx,cy+4,GRAY,'center');
+      }
+      lab(ctx,'joint frame: static p(x) + marginal rotation',8,14);
+      lab(ctx,'σ_marg = '+P.sMarg.toFixed(2)+'   σ_hid = '+P.sHid.toFixed(2)+'   l_x = '+P.lx.toFixed(2),8,h-8,INK);
+    }
+    // right: protocol frame (moving trial cloud)
+    { const ctx=fit(s.cR), w=s.cR.clientWidth, h=s.cR.clientHeight;
+      ctx.clearRect(0,0,w,h);
+      const cx=w/2, cy=h/2-6, sc=Math.min(w,h)*0.14;
+      const X=v=>cx+v*sc, Y=v=>cy-v*sc;
+      ctx.strokeStyle=LINE; ctx.beginPath(); ctx.moveTo(X(-2.5),Y(0)); ctx.lineTo(X(2.5),Y(0));
+      ctx.moveTo(X(0),Y(-2.2)); ctx.lineTo(X(0),Y(2.2)); ctx.stroke();
+      // trail of cloud mean
+      ctx.beginPath();
+      for(let i=0;i<s.mTrail.length;i++){ const p=s.mTrail[i]; i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])); }
+      ctx.strokeStyle=BLUE; ctx.lineWidth=1.6; ctx.stroke();
+      // replicate trials
+      ctx.fillStyle='rgba(31,138,99,0.55)';
+      for(let i=0;i<N;i++){ ctx.beginPath(); ctx.arc(X(s.xs[2*i]),Y(s.xs[2*i+1]),2.5,0,7); ctx.fill(); }
+      ctx.beginPath(); ctx.arc(X(s.m[0]),Y(s.m[1]),4.5,0,7); ctx.fillStyle=INK; ctx.fill();
+      lab(ctx,'protocol frame: 40 trials, frozen y(t) = '+s.y.toFixed(2),8,14);
+      lab(ctx,'transport ratio R = '+P.R.toFixed(3)+'   (R = 1 is optimal)',8,h-8,s.opt?BLUE:INK);
+    }
+  };
+}
+
+// ---- popups ----
+document.addEventListener('click',function(ev){
+  const btn=ev.target.closest('.pop'); if(!btn) return;
+  const el=document.getElementById(btn.dataset.target); if(!el) return;
+  const open=el.classList.toggle('open'); btn.setAttribute('aria-expanded',String(open));
+  if(open && !el.dataset.typeset && window.MathJax && MathJax.typesetPromise){ el.dataset.typeset='1'; MathJax.typesetPromise([el]).catch(()=>{}); }
+});
+document.querySelectorAll('.sim-frame canvas').forEach(c=>{ c.style.height=c.getAttribute('height')+'px'; });
+const sims=[new Fig1(), new Fig2(), new Fig3(), new Fig4(), new Fig5()];
+const io=new IntersectionObserver(es=>{ for(const e of es){ const s=sims.find(x=>x.fig===e.target); if(s){ s.active=e.isIntersecting; if(e.isIntersecting) s.dirty=true; } } },{threshold:0.02});
+for(const s of sims) io.observe(s.fig);
+window.addEventListener('resize',()=>{ for(const s of sims) s.dirty=true; });
+(function loop(){
+  if(!document.hidden) for(const s of sims) if(s.active){ try{ s.step(); s.draw(); }catch(e){ console.error(e); } }
+  requestAnimationFrame(loop);
+})();
+})();
+</script>
+</body>
+</html>
